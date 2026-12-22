@@ -1,0 +1,18 @@
+{
+  "name": "LTReee",
+  "short_name": "LTReee",
+  "description": "LTReee is a free link in bio tool: one page for your links, projects, socials and contact details.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#010204",
+  "theme_color": "#010204",
+  "icons": [
+    {
+      "src": "/favicon.png",
+      "sizes": "64x64",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

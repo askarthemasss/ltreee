@@ -119,7 +119,7 @@ export function PublicProfileView({
           </div>
 
           <NameHeading
-            className={`mt-5 font-semibold ${compact ? "text-lg" : "text-2xl sm:text-3xl"}`}
+            className={`mt-5 max-w-full break-words font-semibold ${compact ? "text-lg" : "text-2xl sm:text-3xl"}`}
           >
             {profile.display_name || `@${profile.username}`}
           </NameHeading>
@@ -139,12 +139,12 @@ export function PublicProfileView({
           ) : null}
 
           {profile.website_url && isSafeHttpUrl(profile.website_url) ? (
-            <span className="group mt-3 inline-flex items-center gap-0.5">
+            <span className="group mt-3 inline-flex max-w-full items-center gap-0.5">
               <a
                 href={profile.website_url}
                 target="_blank"
                 rel="noopener noreferrer nofollow"
-                className="text-xs font-medium text-primary underline-offset-4 hover:underline"
+                className="min-w-0 break-all text-xs font-medium text-primary underline-offset-4 hover:underline"
               >
                 {prettyUrl(profile.website_url)}
               </a>
@@ -155,11 +155,11 @@ export function PublicProfileView({
           {profile.email || profile.phone ? (
             <div className={`mt-4 flex flex-wrap items-center justify-center gap-2 ${compact ? "text-xs" : "text-sm"}`}>
               {profile.email ? (
-                <span className="group inline-flex items-center gap-1.5 rounded-full glass px-3 py-1.5 text-muted-foreground">
+                <span className="group inline-flex max-w-full items-center gap-1.5 rounded-full glass px-3 py-1.5 text-muted-foreground">
                   <Mail className="size-3.5 text-primary" aria-hidden="true" />
                   <a
                     href={`mailto:${profile.email}`}
-                    className="font-medium underline-offset-4 hover:text-primary hover:underline"
+                    className="min-w-0 break-all font-medium underline-offset-4 hover:text-primary hover:underline"
                   >
                     {profile.email}
                   </a>
@@ -167,7 +167,7 @@ export function PublicProfileView({
                 </span>
               ) : null}
               {profile.phone ? (
-                <span className="group inline-flex items-center gap-1.5 rounded-full glass px-3 py-1.5 text-muted-foreground">
+                <span className="group inline-flex max-w-full items-center gap-1.5 rounded-full glass px-3 py-1.5 text-muted-foreground">
                   <Phone className="size-3.5 text-primary" aria-hidden="true" />
                   <a
                     href={`tel:${profile.phone.replace(/[^0-9+]/g, "")}`}
