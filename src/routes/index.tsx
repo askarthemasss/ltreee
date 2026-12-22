@@ -141,6 +141,27 @@ const GUIDES = [
   },
 ];
 
+/** Demo profile with placeholder links: intercept anchor clicks so visitors
+ *  are not sent to example.com / placeholder social profiles. Copy buttons
+ *  stopPropagation themselves, so they still work. Same approach as /examples. */
+function ExamplePhone() {
+  return (
+    <div
+      onClickCapture={(e) => {
+        const anchor = (e.target as HTMLElement).closest("a");
+        if (anchor) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }}
+    >
+      <PhoneFrame>
+        <PublicProfileView profile={EXAMPLE_PROFILE} links={EXAMPLE_LINKS} compact />
+      </PhoneFrame>
+    </div>
+  );
+}
+
 function Landing() {
   const { isAuthenticated } = useSession();
 
@@ -215,9 +236,7 @@ function Landing() {
           </div>
 
           <div className="justify-self-center">
-            <PhoneFrame>
-              <PublicProfileView profile={EXAMPLE_PROFILE} links={EXAMPLE_LINKS} compact />
-            </PhoneFrame>
+            <ExamplePhone />
           </div>
         </section>
 
@@ -281,9 +300,7 @@ function Landing() {
               </ul>
             </div>
             <div className="justify-self-center">
-              <PhoneFrame>
-                <PublicProfileView profile={EXAMPLE_PROFILE} links={EXAMPLE_LINKS} compact />
-              </PhoneFrame>
+              <ExamplePhone />
             </div>
           </div>
         </section>
