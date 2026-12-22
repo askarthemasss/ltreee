@@ -142,13 +142,16 @@ const GUIDES = [
 ];
 
 /** Demo profile with placeholder links: intercept anchor clicks so visitors
- *  are not sent to example.com / placeholder social profiles. Copy buttons
- *  stopPropagation themselves, so they still work. Same approach as /examples. */
+ *  are not sent to example.com / placeholder social profiles. Copy buttons are
+ *  allowed through so they still work. Same approach as /examples. */
 function ExamplePhone() {
   return (
     <div
       onClickCapture={(e) => {
-        const anchor = (e.target as HTMLElement).closest("a");
+        const target = e.target as HTMLElement;
+        // Let buttons (e.g. Copy) inside demo cards handle their own clicks.
+        if (target.closest("button")) return;
+        const anchor = target.closest("a");
         if (anchor) {
           e.preventDefault();
           e.stopPropagation();
