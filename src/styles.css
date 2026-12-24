@@ -414,3 +414,12 @@
   .arena-constellation > article:nth-of-type(3n + 2) { margin-top: 0; }
   .space-orbit { display: none; }
 }
+
+/* Hide the hosting-injected "Edit with Lovable" badge. It is not part of
+   this codebase (no lovable.dev links exist in the repo); the host injects
+   a top-level complementary container linking to lovable.dev/projects. */
+*:has(> a[href^="https://lovable.dev/projects/"][href*="utm_source=lovable-badge"]),
+[aria-label="Edit with Lovable"],
+[role="complementary"][aria-label="Edit with Lovable"] {
+  display: none !important;
+}

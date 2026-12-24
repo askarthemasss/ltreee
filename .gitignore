@@ -25,6 +25,9 @@ dist-ssr
 .wrangler/
 .dev.vars
 
+# Third-party editor metadata (do not commit)
+.lovable/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

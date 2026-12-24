@@ -1,18 +1,24 @@
 {
-  "name": "LTReee",
-  "short_name": "LTReee",
-  "description": "LTReee is a free link in bio tool: one page for your links, projects, socials and contact details.",
-  "start_url": "/",
-  "scope": "/",
-  "display": "standalone",
-  "background_color": "#010204",
-  "theme_color": "#010204",
-  "icons": [
-    {
-      "src": "/favicon.png",
-      "sizes": "64x64",
-      "type": "image/png",
-      "purpose": "any"
-    }
-  ]
+    "background_color": "#010204",
+    "description": "LTReee is a free link in bio tool: one page for your links, projects, socials and contact details.",
+    "display": "standalone",
+    "icons": [
+        {
+            "purpose": "any",
+            "sizes": "any",
+            "src": "/favicon.svg",
+            "type": "image/svg+xml"
+        },
+        {
+            "purpose": "any",
+            "sizes": "64x64",
+            "src": "/favicon.png",
+            "type": "image/png"
+        }
+    ],
+    "name": "LTReee",
+    "scope": "/",
+    "short_name": "LTReee",
+    "start_url": "/",
+    "theme_color": "#010204"
 }
