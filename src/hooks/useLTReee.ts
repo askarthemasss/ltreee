@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { usernameError } from "@/lib/validation";
 import type { Database } from "@/integrations/supabase/types";
 
 export type Profile = Database["public"]["Tables"]["profiles"]["Row"];
@@ -51,6 +52,8 @@ export function useCreateProfile() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (input: { username: string; display_name: string }) => {
+      const errorMessage = usernameError(input.username);
+      if (errorMessage) throw new Error(errorMessage);
       const { data: userData } = await supabase.auth.getUser();
       const user = userData.user;
       if (!user) throw new Error("You need to be signed in.");
@@ -71,6 +74,10 @@ export function useUpdateProfile() {
   return useMutation({
     mutationFn: async (patch: Partial<Profile> & { id: string }) => {
       const { id, ...rest } = patch;
+      if (rest.username !== undefined) {
+        const errorMessage = usernameError(rest.username);
+        if (errorMessage) throw new Error(errorMessage);
+      }
       const { data, error } = await supabase.from("profiles").update(rest).eq("id", id).select().single();
       if (error) throw error;
       return data;
