@@ -25,6 +25,8 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test
+      - name: Test actual SEO server function using loopback and intercepted providers
+        run: node tests/seo-dev-entrypoint.mjs
       - run: npm run build
   migrations:
     runs-on: ubuntu-latest
