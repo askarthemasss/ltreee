@@ -54,3 +54,13 @@ jobs:
           PGUSER: postgres
           PGPASSWORD: fixture-local-only
         run: psql -X -v ON_ERROR_STOP=1 -f tests/migrations.sql
+      - name: Test SEO quota privileges, limits and concurrent admission
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: '55432'
+          PGDATABASE: ltreee_migration_test
+          PGUSER: postgres
+          PGPASSWORD: fixture-local-only
+        run: |
+          psql -X -v ON_ERROR_STOP=1 -f tests/seo-quota.sql
+          bash tests/seo-quota-concurrency.sh
