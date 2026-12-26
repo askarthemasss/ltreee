@@ -1,0 +1,39 @@
+name: Bug report
+description: Report a reproducible problem using synthetic evidence only.
+title: "[Bug]: "
+body:
+  - type: markdown
+    attributes:
+      value: Do not include passwords, tokens, personal data or sensitive security details. Follow SECURITY.md for private reporting.
+  - type: input
+    id: version
+    attributes:
+      label: Affected commit, version or environment
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Observed behavior and impact
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior and acceptance criteria
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Safe reproduction steps
+      description: Use synthetic fixtures rather than a live service.
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I checked for duplicates and removed all sensitive information.
+          required: true
