@@ -468,6 +468,19 @@ export type Database = {
       };
     };
     Functions: {
+      reserve_seo_generation: {
+        Args: {
+          p_user_id: string;
+          p_user_limit: number;
+          p_global_limit: number;
+          p_global_concurrent: number;
+        };
+        Returns: Json;
+      };
+      finish_seo_generation: {
+        Args: { p_id: string; p_user_id: string };
+        Returns: boolean;
+      };
       reorder_links: {
         Args: { p_profile_id: string; p_expected_ids: string[]; p_ordered_ids: string[] };
         Returns: undefined;

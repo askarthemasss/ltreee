@@ -14,9 +14,10 @@ export const Route = createFileRoute("/api/public/embed-track")({
   server: {
     handlers: {
       POST: async ({ request }) => {
+        const { analyticsGuard, readAnalyticsJson } = await import("@/lib/analytics-guard.server");
         let body: unknown;
         try {
-          body = await request.json();
+          body = await readAnalyticsJson(request);
         } catch {
           return new Response("Bad request", { status: 400 });
         }
@@ -28,23 +29,11 @@ export const Route = createFileRoute("/api/public/embed-track")({
         const verified = verifyEmbedToken(parsed.data.token);
         if (!verified) return new Response("Forbidden", { status: 403 });
 
-        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-        const { data: profile } = await supabaseAdmin
-          .from("profiles")
-          .select("id")
-          .eq("id", verified.profileId)
-          .eq("is_published", true)
-          .maybeSingle();
-        if (!profile) return new Response("Not found", { status: 404 });
-
-        // One view per token: the unique nonce index rejects replays.
-        await supabaseAdmin.from("embed_views" as never).insert({
-          profile_id: profile.id,
-          layout: parsed.data.layout,
-          theme: parsed.data.theme,
-          nonce: verified.nonce,
-        } as never);
-        return new Response("ok");
+        return analyticsGuard.run(undefined, 1, async () => {
+          const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+          const { recordEmbedView } = await import("@/lib/public-analytics-data.server");
+          return recordEmbedView(supabaseAdmin, verified, parsed.data.layout, parsed.data.theme);
+        });
       },
     },
   },

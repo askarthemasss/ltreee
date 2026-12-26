@@ -63,6 +63,12 @@ A clean checkout contains only `.env.example`. Copy it to `.env.local` and fill 
 | `OPENAI_MODEL`                  | No              | Server only     | Defaults to `gpt-4o-mini`                                                               |
 | `DATABASE_URL`                  | Migrations      | Local only      | Postgres connection string for Drizzle tooling                                          |
 
+### AI SEO admission
+
+AI-assisted SEO requires a verified authenticated, non-anonymous account and server-only `OPENAI_API_KEY` plus the service-role Supabase client. The database atomically admits at most 5 attempts per user per UTC day and 50 per app per UTC day, with 1 concurrent active reservation per user and 2 app-wide by default. Configure server-only `SEO_DAILY_USER_LIMIT` (1–20), `SEO_DAILY_GLOBAL_LIMIT` (1–200), and `SEO_GLOBAL_CONCURRENCY` (1–4); unset/empty selects defaults, invalid values deny generation. Keep these settings consistent across workers. Missing migration or RPC failure fails closed before any paid request. Quota denials indicate when to retry.
+
+Each admitted request counts even if the provider fails or disconnects. Successful provider calls release their lease; ambiguous failures expire after 90 seconds. The SDK requests at most 256 output tokens, a 20-second abort deadline and zero automatic retries; the upstream may not honor cancellation or caps, so this is not a currency-denominated spending cap. Set provider-side billing limits separately. Only a fixed diagnostic category is logged, never raw provider response, prompt or key. Quota rows store only random reservation ID, account ID and timestamps; rows older than the previous UTC day are cleaned on subsequent admission once their lease expires.
+
 ### Database
 
 The repository currently has two migration sets. Apply **both**, in this order:
@@ -81,7 +87,7 @@ npx drizzle-kit migrate --config=drizzle.config.ts
 
 Drizzle records migrations in its journal instead of blindly replaying SQL files. **Existing installations that previously ran raw SQL files may not have a Drizzle journal.** Do not rerun them or invent a baseline; inspect the schema and recorded migrations, back up the intended database and reconcile the existing migration history with the operator before applying pending changes. Stop on any migration error. No production migration is implied by this setup.
 
-The reserved-username migration rejects new assignments and changed names that conflict with fixed routes. Existing colliding users are not renamed or blocked from editing unrelated fields; the dashboard offers an explicit rename. Before a separately approved rollout, an authorized operator can privately inventory colliding rows using the shared reserved list, contact affected owners and let them choose an available name. The reorder migration introduces authenticated owner-scoped RPCs that must be available before the new reorder UI is used. Apply both pending Supabase migrations first; they have not been applied to a production database by code-only verification.
+The reserved-username migration rejects new assignments and changed names that conflict with fixed routes. Existing colliding users are not renamed or blocked from editing unrelated fields; the dashboard offers an explicit rename. Before a separately approved rollout, an authorized operator can privately inventory colliding rows using the shared reserved list, contact affected owners and let them choose an available name. The reorder migration introduces authenticated owner-scoped RPCs that must be available before the new reorder UI is used. The SEO admission migration `20261226090000_seo_generation_budget.sql` adds a protected quota table and service-role-only admission/finalization RPCs; apply it before enabling the new SEO server function. Review and apply all missing approved Supabase migrations in order before publishing compatible code; these have not been applied to production by code-only verification. Track rollout separately in [#12](https://github.com/askarthemasss/ltreee/issues/12).
 
 Then:
 
@@ -154,7 +160,18 @@ Server-only modules use the `.server.ts` suffix or are imported dynamically insi
 
 ## Deployment
 
-`npm run build` produces a Nitro server bundle in `.output/` targeting Cloudflare Workers by default. Deploy that output with Wrangler or your hosting provider's Nitro integration, and set the server-side environment variables (`SUPABASE_SERVICE_ROLE_KEY`, `EMBED_TRACK_SECRET`, and the AI variables) in the hosting dashboard.
+`npm run build` produces a Nitro server bundle in `.output/` targeting Cloudflare Workers by default for local builds, but this is only a build preset. The existing Vercel Git integration selects the Nitro Vercel preset automatically; its production build log confirms Node 24 and web entry format. No hosting migration or account setting change is needed.
+
+On 2026-12-26 the existing [Vercel alias](https://link-orbit-hub.vercel.app) pointed to READY deployment of main `5dc7776ab59c0f7ee3c64a19eb73b63500f5bb58`, but public GETs returned HTTP 500. Scoped runtime logs confirmed `createCsrfMiddleware is not a function`. Nitro's server chunk split introduced a cyclic initialization dependency in TanStack Start; the build now bundles the server in one file while preserving CSRF middleware and client asset splitting.
+
+Validate the actual existing host's artifact without any real credentials or deployment:
+
+```bash
+NITRO_PRESET=vercel npm run build
+node tests/seo-dev-entrypoint.mjs --built-vercel
+```
+
+The fixture invokes the generated Vercel web handler under Node 24, checks root/developers/leaderboard 200, a synthetic missing profile 404, invalid public analytics 400, cross-site/missing-origin CSRF 403, and actual SEO server-function auth/quota/failure/success/finalization using intercepted synthetic Supabase and provider responses. No live network calls are allowed. The hosting health and deployed revision must still be rechecked; exact hosted database migration history, backups, permissions and data are unverified, so [#12](https://github.com/askarthemasss/ltreee/issues/12) remains open. Do not apply migrations to a different Supabase project; verify the intended target first.
 
 ## Before opening a pull request
 
@@ -165,7 +182,7 @@ npm test
 npm run build
 ```
 
-The [no-deployment CI workflow](.github/workflows/ci.yml) runs all the checks above and exercises both new migrations against an empty, disposable PostgreSQL 16 service with synthetic identities and RLS policies: legacy reserved-name preservation and explicit rename, reserved insert/update rejection, atomic rollback, owner and anonymous isolation, invalid/stale ordering, and link/project reorder success. These fixtures do not use live Supabase or apply migrations to any deployed database.
+The [Verify LTReee (no deployment)](.github/workflows/ci.yml) workflow runs on pull requests and pushes to `main`. The `application` job runs locked install, typecheck, lint, offline tests, actual SEO server-function request through a temporary loopback Vite server with synthetic auth/RPC/provider responses, and default build, then switches to Node 24.24.0 for a Vercel-preset build and direct built-handler runtime smoke with synthetic fixtures; the `migrations` job exercises migrations against an empty, disposable PostgreSQL 16 service using synthetic identities and RLS policies: legacy reserved-name preservation and explicit rename, reserved insert/update rejection, atomic rollback, owner and anonymous isolation, invalid/stale ordering, and link/project reorder success, plus SEO quota privileges, daily limits, expiry and concurrent reservations in separate PostgreSQL sessions. These fixtures do not use live Supabase or apply migrations to any deployed database.
 
 Before a separately approved deployment, verify sign-in, reserved username rejection, explicit rename for an affected test profile, link/project ordering and retry after a simulated failure, published/unpublished pages and outage retry, privacy toggles, share metadata, and media-cache behavior in the isolated instance. Do not use paid AI calls for routine smoke tests.
 
@@ -173,4 +190,23 @@ Before a separately approved deployment, verify sign-in, reserved username rejec
 
 See [AGENTS.md](AGENTS.md) for repository instructions, [SECURITY.md](SECURITY.md) for private reporting, and the pull request/issue templates for evidence and acceptance criteria. Use the existing locked package manager and CI commands above. Small incremental commits, normal merge, exact-head green CI and an actual GitHub Codex review are the delivery gate; resolve actionable findings and re-review after further changes. Verify main CI separately. Automated dependency PRs are deliberately bounded and are reviewed like any other PR, never auto-merged. The no-deployment workflows do not authorize provider calls, production database changes or release/sync.
 
-Routine Dependabot proposals are individual minor/patch updates, except coordinated TanStack Router/Start/plugin patch updates. All TanStack minor/major changes need an intentional compatibility PR; other majors (including ESLint and Actions) also need manual review. Weekly proposal limits stay at two package PRs and one Actions PR. The restrictions target ordinary version updates; security updates are handled through the repository's security update settings and still require compatibility checks. Never bypass a failed install, typecheck or build to merge a dependency update.
+Routine Dependabot proposals are individual minor/patch updates. TanStack Start/Router/plugin minor and patch proposals failed typechecking (including loss of the server route type contract), so routine @tanstack/* version updates at all semver levels are deferred pending a coordinated, manually tested compatibility PR. Other majors (including ESLint and Actions) also need manual review. Weekly proposal limits stay at two package PRs and one Actions PR. The restrictions target ordinary version updates; security updates are handled through the repository's security update settings and still require compatibility checks. Never bypass a failed install, typecheck or build to merge a dependency update.
+
+
+### Public analytics and leaderboard reliability
+
+Anonymous project, leaderboard, and embed tracking shares a best-effort in-memory
+admission budget of 300 event units per minute and eight concurrent requests per
+server process (a project batch consumes one unit per distinct requested
+project). Request bodies are capped at 16 KiB. Project and leaderboard clients
+send a random event ID for short-lived replay suppression; these are not
+authentication tokens. Existing signed embed nonce constraints reject persisted
+duplicate events. Only confirmed inserts return 200, expected replays return
+204, and throttled/unavailable tracking returns 429/503 with Retry-After.
+Analytics is intentionally non-blocking for visitors; no IP addresses are used
+for admission. These protections are not a durable or multi-replica quota.
+
+The public leaderboard reads published, visible, opted-in projects in stable
+ID pages before returning the globally ranked top 200, retaining only a bounded
+top list in memory. A failed page is an error rather than an empty leaderboard;
+rankings across concurrent changes are best effort, not a database snapshot.

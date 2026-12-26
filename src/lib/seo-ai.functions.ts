@@ -14,70 +14,62 @@ const Input = z.object({
 
 export type SeoSuggestion = { title: string; description: string };
 
-function clamp(s: string, max: number) {
-  const t = s.replace(/\s+/g, " ").trim();
-  return t.length <= max ? t : t.slice(0, max - 1).trimEnd() + "…";
-}
-
 export const generateProfileSeo = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data: unknown) => Input.parse(data))
-  .handler(
-    async ({
-      data,
-    }): Promise<{ ok: true; suggestion: SeoSuggestion } | { ok: false; error: string }> => {
-      const { generateTextWithAI } = await import("./ai.server");
-      const prompt = [
-        `Name: ${data.display_name || "@" + data.username}`,
-        `Username: ${data.username}`,
-        data.bio && `Bio: ${data.bio}`,
-        data.location && `Location: ${data.location}`,
-        data.focus && `What they want to be found for: ${data.focus}`,
-        data.link_titles.length && `Links: ${data.link_titles.join(", ")}`,
-        data.project_titles.length && `Projects: ${data.project_titles.join(", ")}`,
-      ]
-        .filter(Boolean)
-        .join("\n");
-      try {
-        const text = await generateTextWithAI({
-          system:
-            "You write SEO metadata for a person's public link-in-bio page on LTReee. " +
-            'Reply with ONLY a JSON object: {"title": string, "description": string}. ' +
-            "Title: at most 60 characters, include the person's name, end with ' | LTReee' if it fits. " +
-            "Description: 140-155 characters, natural, specific, mention what they do and what visitors find. " +
-            "Never invent facts not given. No emojis, no quotes around the whole thing.",
-          prompt,
-        });
-        const match = text.match(/\{[\s\S]*\}/);
-        const parsed = match ? (JSON.parse(match[0]) as Partial<SeoSuggestion>) : null;
-        if (!parsed?.title || !parsed?.description)
-          return { ok: false, error: "The AI returned an unexpected answer. Try again." };
-        return {
-          ok: true,
-          suggestion: {
-            title: clamp(parsed.title, 70),
-            description: clamp(parsed.description, 165),
-          },
-        };
-      } catch (err) {
-        const status = (err as { statusCode?: number })?.statusCode;
-        console.error("[seo-ai]", err);
-        if (status === 429)
-          return {
-            ok: false,
-            error: "Too many requests right now. Please wait a moment and try again.",
-          };
-        if (status === 402)
-          return {
-            ok: false,
-            error: "The AI provider's quota is exhausted. Check your billing settings.",
-          };
-        if (status === 401 || status === 403)
-          return {
-            ok: false,
-            error: "AI generation isn't configured correctly. Check the server's API key.",
-          };
-        return { ok: false, error: "Couldn't generate suggestions. Please try again." };
-      }
-    },
-  );
+  .handler(async ({ data, context }) => {
+    const { runSeoGeneration } = await import("./seo-admission.server");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { generateTextWithAI } = await import("./ai.server");
+    const prompt = [
+      `Name: ${data.display_name || "@" + data.username}`,
+      `Username: ${data.username}`,
+      data.bio && `Bio: ${data.bio}`,
+      data.location && `Location: ${data.location}`,
+      data.focus && `What they want to be found for: ${data.focus}`,
+      data.link_titles.length && `Links: ${data.link_titles.join(", ")}`,
+      data.project_titles.length && `Projects: ${data.project_titles.join(", ")}`,
+    ]
+      .filter(Boolean)
+      .join("\n");
+
+    return runSeoGeneration(
+      { userId: context.userId, claims: context.claims },
+      prompt,
+      process.env,
+      {
+        reserve: async (userId, limits) => {
+          const { data, error } = await supabaseAdmin
+            .rpc("reserve_seo_generation", {
+              p_user_id: userId,
+              p_user_limit: limits.userLimit,
+              p_global_limit: limits.globalLimit,
+              p_global_concurrent: limits.globalConcurrent,
+            })
+            .abortSignal(AbortSignal.timeout(5000));
+          if (error) throw new Error("SEO admission unavailable");
+          return data;
+        },
+        finish: async (id, userId) => {
+          const { data, error } = await supabaseAdmin
+            .rpc("finish_seo_generation", {
+              p_id: id,
+              p_user_id: userId,
+            })
+            .abortSignal(AbortSignal.timeout(5000));
+          if (error || data !== true) throw new Error("SEO finalization unavailable");
+        },
+        generate: (prompt) =>
+          generateTextWithAI({
+            system:
+              "You write SEO metadata for a person's public link-in-bio page on LTReee. " +
+              'Reply with ONLY a JSON object: {"title": string, "description": string}. ' +
+              "Title: at most 60 characters, include the person's name, end with ' | LTReee' if it fits. " +
+              "Description: 140-155 characters, natural, specific, mention what they do and what visitors find. " +
+              "Never invent facts not given. No emojis, no quotes around the whole thing.",
+            prompt,
+          }),
+        log: (event) => console.error("[seo-ai]", event),
+      },
+    );
+  });

@@ -70,7 +70,11 @@ function LeaderboardPage() {
   const [pendingId, setPendingId] = useState<string | null>(null);
 
   useEffect(() => {
-    fetch("/api/public/leaderboard-track", { method: "POST" }).catch(() => {});
+    fetch("/api/public/leaderboard-track", {
+      method: "POST",
+      headers:
+        typeof crypto.randomUUID === "function" ? { "x-ltreee-event-id": crypto.randomUUID() } : {},
+    }).catch(() => {});
   }, []);
 
   const entries = leaderboard.data ?? [];

@@ -25,7 +25,21 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test
+      - name: Test actual SEO server function using loopback and intercepted providers
+        timeout-minutes: 4
+        run: node tests/seo-dev-entrypoint.mjs
       - run: npm run build
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24.24.0'
+          cache: npm
+      - name: Build for existing Vercel Node runtime (no deployment)
+        env:
+          NITRO_PRESET: vercel
+        run: npm run build
+      - name: Smoke actual built Vercel runtime using synthetic fixtures
+        timeout-minutes: 3
+        run: node tests/seo-dev-entrypoint.mjs --built-vercel
   migrations:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -54,3 +68,13 @@ jobs:
           PGUSER: postgres
           PGPASSWORD: fixture-local-only
         run: psql -X -v ON_ERROR_STOP=1 -f tests/migrations.sql
+      - name: Test SEO quota privileges, limits and concurrent admission
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: '55432'
+          PGDATABASE: ltreee_migration_test
+          PGUSER: postgres
+          PGPASSWORD: fixture-local-only
+        run: |
+          psql -X -v ON_ERROR_STOP=1 -f tests/seo-quota.sql
+          bash tests/seo-quota-concurrency.sh
