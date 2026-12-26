@@ -4,6 +4,8 @@ export const RESERVED_USERNAMES = [
   "login","signup","dashboard","settings","api","admin","auth","about","pricing",
   "terms","privacy","help","support","explore","new","me","root","static","assets",
   "public","robots","sitemap","embed",
+  "arena","leaderboard","developers","examples","reset-password","private","analytics",
+  "free-link-in-bio","instagram-bio-link","link-in-bio","linktree-alternative",
 ];
 
 export function normalizeUsername(value: string): string {
