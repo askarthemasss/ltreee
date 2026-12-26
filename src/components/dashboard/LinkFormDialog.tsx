@@ -76,7 +76,9 @@ export function LinkFormDialog({
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{initial ? "Edit link" : "Add link"}</DialogTitle>
-          <DialogDescription>Links appear on your public profile in the order you set.</DialogDescription>
+          <DialogDescription>
+            Links appear on your public profile in the order you set.
+          </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">

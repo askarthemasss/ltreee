@@ -22,8 +22,14 @@ export const getEmbedStats = createServerFn({ method: "GET" })
       .maybeSingle();
     if (!profile) {
       return {
-        total: 0, last30Days: 0, last7Days: 0, totalClicks: 0,
-        byLayout: [], byTheme: [], daily: [], topLinks: [],
+        total: 0,
+        last30Days: 0,
+        last7Days: 0,
+        totalClicks: 0,
+        byLayout: [],
+        byTheme: [],
+        daily: [],
+        topLinks: [],
       };
     }
 
@@ -40,8 +46,7 @@ export const getEmbedStats = createServerFn({ method: "GET" })
 
     const now = Date.now();
     const day = 24 * 60 * 60 * 1000;
-    const count = (pred: (v: (typeof views)[number]) => boolean) =>
-      views.filter(pred).length;
+    const count = (pred: (v: (typeof views)[number]) => boolean) => views.filter(pred).length;
 
     const group = (key: "layout" | "theme") => {
       const map = new Map<string, number>();
@@ -72,9 +77,7 @@ export const getEmbedStats = createServerFn({ method: "GET" })
       .from("links")
       .select("id, title, url")
       .eq("profile_id", profile.id);
-    const linkMeta = new Map(
-      (linkRows ?? []).map((l) => [l.id, { title: l.title, url: l.url }]),
-    );
+    const linkMeta = new Map((linkRows ?? []).map((l) => [l.id, { title: l.title, url: l.url }]));
 
     const clickMap = new Map<string, number>();
     for (const c of clicks) clickMap.set(c.link_id, (clickMap.get(c.link_id) ?? 0) + 1);

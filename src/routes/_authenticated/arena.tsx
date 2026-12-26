@@ -1,7 +1,20 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowDown, ArrowUp, Eye, EyeOff, ExternalLink, Loader2, Pencil, Plus, Rocket, Trash2, Trophy, Users } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUp,
+  Eye,
+  EyeOff,
+  ExternalLink,
+  Loader2,
+  Pencil,
+  Plus,
+  Rocket,
+  Trash2,
+  Trophy,
+  Users,
+} from "lucide-react";
 import { toast } from "sonner";
 import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
 import { ProjectFormDialog } from "@/components/dashboard/ProjectFormDialog";
@@ -43,6 +56,7 @@ function ArenaEditorPage() {
   const projects = projectsQuery.data ?? [];
 
   function move(index: number, direction: -1 | 1) {
+    if (mutations.reorder.isPending) return;
     const next = [...projects];
     const target = index + direction;
     if (target < 0 || target >= next.length) return;
@@ -135,7 +149,6 @@ function ArenaEditorPage() {
         </div>
       </div>
 
-
       <section className="space-y-3" aria-label="Your projects">
         {projectsQuery.isLoading ? (
           <div className="grid place-items-center py-16 text-muted-foreground">
@@ -194,7 +207,7 @@ function ArenaEditorPage() {
                   size="icon"
                   variant="ghost"
                   aria-label="Move up"
-                  disabled={index === 0}
+                  disabled={mutations.reorder.isPending || index === 0}
                   onClick={() => move(index, -1)}
                 >
                   <ArrowUp className="size-4" aria-hidden="true" />
@@ -203,7 +216,7 @@ function ArenaEditorPage() {
                   size="icon"
                   variant="ghost"
                   aria-label="Move down"
-                  disabled={index === projects.length - 1}
+                  disabled={mutations.reorder.isPending || index === projects.length - 1}
                   onClick={() => move(index, 1)}
                 >
                   <ArrowDown className="size-4" aria-hidden="true" />

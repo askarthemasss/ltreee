@@ -55,9 +55,21 @@ export const Route = createFileRoute("/link-in-bio")({
               "@type": "HowTo",
               name: "How to make a link in bio page",
               step: [
-                { "@type": "HowToStep", name: "Claim a username", text: "Sign up free and pick your ltreee.app/username." },
-                { "@type": "HowToStep", name: "Add your links", text: "Add your website, socials, projects and contact links, then order them." },
-                { "@type": "HowToStep", name: "Publish and share", text: "Publish your page and paste the single link into every bio you own." },
+                {
+                  "@type": "HowToStep",
+                  name: "Claim a username",
+                  text: "Sign up free and pick your ltreee.app/username.",
+                },
+                {
+                  "@type": "HowToStep",
+                  name: "Add your links",
+                  text: "Add your website, socials, projects and contact links, then order them.",
+                },
+                {
+                  "@type": "HowToStep",
+                  name: "Publish and share",
+                  text: "Publish your page and paste the single link into every bio you own.",
+                },
               ],
             },
           ],
@@ -84,7 +96,9 @@ function LinkInBioPage() {
 
         <h2 className="mt-10 font-display text-2xl font-semibold">Why people use a links app</h2>
         <ul className="mt-4 space-y-2 text-sm leading-relaxed text-muted-foreground">
-          <li>• One URL works across Instagram, X, TikTok, LinkedIn, YouTube and email signatures.</li>
+          <li>
+            • One URL works across Instagram, X, TikTok, LinkedIn, YouTube and email signatures.
+          </li>
           <li>• You change a link once instead of editing every profile you own.</li>
           <li>• Visitors get a fast, mobile-first page instead of a wall of raw URLs.</li>
           <li>• You can see what people actually click and drop what does not work.</li>
@@ -108,7 +122,9 @@ function LinkInBioPage() {
           </li>
         </ol>
 
-        <h2 className="mt-10 font-display text-2xl font-semibold">What makes a good bio link page</h2>
+        <h2 className="mt-10 font-display text-2xl font-semibold">
+          What makes a good bio link page
+        </h2>
         <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
           Keep it short. Three to seven links usually outperform twenty. Lead with the one thing you
           want people to open, use plain titles instead of clever ones, and make sure it loads
@@ -117,7 +133,10 @@ function LinkInBioPage() {
             link in bio examples
           </Link>{" "}
           page, or read how LTReee compares as a{" "}
-          <Link to="/linktree-alternative" className="text-primary underline-offset-4 hover:underline">
+          <Link
+            to="/linktree-alternative"
+            className="text-primary underline-offset-4 hover:underline"
+          >
             Linktree alternative
           </Link>
           .

@@ -1,5 +1,8 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { usernameError } from "@/lib/validation";
+import { toast } from "sonner";
+import { reorderRows } from "@/lib/reorder";
 import type { Database } from "@/integrations/supabase/types";
 
 export type Profile = Database["public"]["Tables"]["profiles"]["Row"];
@@ -40,7 +43,8 @@ export function useLinks(profileId: string | undefined) {
         .from("links")
         .select("*")
         .eq("profile_id", profileId!)
-        .order("display_order", { ascending: true });
+        .order("display_order", { ascending: true })
+        .order("id", { ascending: true });
       if (error) throw error;
       return data ?? [];
     },
@@ -51,6 +55,8 @@ export function useCreateProfile() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (input: { username: string; display_name: string }) => {
+      const errorMessage = usernameError(input.username);
+      if (errorMessage) throw new Error(errorMessage);
       const { data: userData } = await supabase.auth.getUser();
       const user = userData.user;
       if (!user) throw new Error("You need to be signed in.");
@@ -71,7 +77,16 @@ export function useUpdateProfile() {
   return useMutation({
     mutationFn: async (patch: Partial<Profile> & { id: string }) => {
       const { id, ...rest } = patch;
-      const { data, error } = await supabase.from("profiles").update(rest).eq("id", id).select().single();
+      if (rest.username !== undefined) {
+        const errorMessage = usernameError(rest.username);
+        if (errorMessage) throw new Error(errorMessage);
+      }
+      const { data, error } = await supabase
+        .from("profiles")
+        .update(rest)
+        .eq("id", id)
+        .select()
+        .single();
       if (error) throw error;
       return data;
     },
@@ -86,7 +101,13 @@ export function useLinkMutations(profileId: string | undefined) {
   const invalidate = () => qc.invalidateQueries({ queryKey: ["links", profileId] });
 
   const create = useMutation({
-    mutationFn: async (input: { title: string; url: string; platform: string; display_order: number; is_private?: boolean }) => {
+    mutationFn: async (input: {
+      title: string;
+      url: string;
+      platform: string;
+      display_order: number;
+      is_private?: boolean;
+    }) => {
       const { error } = await supabase.from("links").insert({ ...input, profile_id: profileId! });
       if (error) throw error;
     },
@@ -111,22 +132,11 @@ export function useLinkMutations(profileId: string | undefined) {
   });
 
   const reorder = useMutation({
-    mutationFn: async (ordered: LinkRow[]) => {
-      await Promise.all(
-        ordered.map((link, index) =>
-          supabase.from("links").update({ display_order: index }).eq("id", link.id),
-        ),
-      );
-    },
-    onMutate: async (ordered) => {
-      await qc.cancelQueries({ queryKey: ["links", profileId] });
-      const previous = qc.getQueryData<LinkRow[]>(["links", profileId]);
-      qc.setQueryData<LinkRow[]>(["links", profileId], ordered.map((l, i) => ({ ...l, display_order: i })));
-      return { previous };
-    },
-    onError: (_e, _v, ctx) => {
-      if (ctx?.previous) qc.setQueryData(["links", profileId], ctx.previous);
-    },
+    scope: { id: `links-reorder:${profileId}` },
+    mutationFn: (ordered: LinkRow[]) =>
+      reorderRows(profileId, ordered, (args) => supabase.rpc("reorder_links", args)),
+    onError: () =>
+      toast.error("Could not save order. The latest order will be reloaded; please retry."),
     onSettled: invalidate,
   });
 

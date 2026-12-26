@@ -69,7 +69,10 @@ export function ProfileEditor({
       </div>
 
       <div className="space-y-5">
-        <AvatarUploader avatarUrl={draft.avatar_url} onChange={(path) => set("avatar_url", path, true)} />
+        <AvatarUploader
+          avatarUrl={draft.avatar_url}
+          onChange={(path) => set("avatar_url", path, true)}
+        />
 
         <div className="space-y-2">
           <Label htmlFor="display_name">Display name</Label>
@@ -175,7 +178,8 @@ export function ProfileEditor({
         </div>
 
         <p className="text-xs text-muted-foreground">
-          Your public address: <span className="text-foreground">/{profile.username}</span> — change it in Settings.
+          Your public address: <span className="text-foreground">/{profile.username}</span> — change
+          it in Settings.
         </p>
       </div>
     </section>

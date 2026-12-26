@@ -12,7 +12,10 @@ export function MarketingLayout({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen">
       <header className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-5 py-6">
-        <Link to="/" className="flex shrink-0 items-center gap-2 font-display text-lg font-semibold">
+        <Link
+          to="/"
+          className="flex shrink-0 items-center gap-2 font-display text-lg font-semibold"
+        >
           <span className="grid size-8 place-items-center rounded-full border border-primary/40 text-primary">
             <span className="size-2 rounded-full bg-primary" />
           </span>

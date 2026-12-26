@@ -1,4 +1,4 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound, useRouter } from "@tanstack/react-router";
 import { PublicProfileView } from "@/components/PublicProfileView";
 import { ArenaView } from "@/components/arena/ArenaView";
 import { avatarSrc } from "@/lib/avatar";
@@ -19,10 +19,7 @@ export const Route = createFileRoute("/$username")({
   head: ({ loaderData }) => {
     if (!loaderData) {
       return {
-        meta: [
-          { title: "Page not found — LTReee" },
-          { name: "robots", content: "noindex" },
-        ],
+        meta: [{ title: "Profile unavailable — LTReee" }, { name: "robots", content: "noindex" }],
       };
     }
     const { profile } = loaderData;
@@ -39,8 +36,11 @@ export const Route = createFileRoute("/$username")({
       : projects.length
         ? `${description} Explore ${projects.length} project${projects.length === 1 ? "" : "s"} in their Developer's Arena.`
         : description;
-    const fullDescription = !isArena && profile.seo_description ? profile.seo_description : baseDescription;
-    const title = isArena ? `${name} — Developer's Arena — LTReee` : profile.seo_title || `${name} — LTReee`;
+    const fullDescription =
+      !isArena && profile.seo_description ? profile.seo_description : baseDescription;
+    const title = isArena
+      ? `${name} — Developer's Arena — LTReee`
+      : profile.seo_title || `${name} — LTReee`;
     const profileAvatar = avatarSrc(profile.avatar_url);
     const socialImage = profileAvatar
       ? new URL(profileAvatar, "https://ltreee.app").toString()
@@ -96,7 +96,7 @@ export const Route = createFileRoute("/$username")({
       ],
     };
   },
-  errorComponent: ProfileMissing,
+  errorComponent: ProfileUnavailable,
   notFoundComponent: ProfileMissing,
   component: PublicProfilePage,
 });
@@ -123,7 +123,9 @@ function PublicProfilePage() {
             search={{}}
             replace
             className={`rounded-full px-4 py-1.5 text-sm transition-colors ${
-              active === "links" ? "bg-secondary text-foreground" : "text-muted-foreground hover:text-foreground"
+              active === "links"
+                ? "bg-secondary text-foreground"
+                : "text-muted-foreground hover:text-foreground"
             }`}
           >
             Links
@@ -134,7 +136,9 @@ function PublicProfilePage() {
             search={{ view: "arena" }}
             replace
             className={`rounded-full px-4 py-1.5 text-sm transition-colors ${
-              active === "arena" ? "bg-secondary text-foreground" : "text-muted-foreground hover:text-foreground"
+              active === "arena"
+                ? "bg-secondary text-foreground"
+                : "text-muted-foreground hover:text-foreground"
             }`}
           >
             Arena
@@ -165,7 +169,8 @@ function ProfileMissing() {
       <div className="max-w-sm">
         <h1 className="font-display text-2xl font-semibold">Nothing in this orbit yet</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          This profile isn't published yet. If it's yours, publish it from your dashboard to make it public.
+          This profile isn't published yet. If it's yours, publish it from your dashboard to make it
+          public.
         </p>
         <div className="mt-6 flex flex-col gap-3">
           <Link
@@ -181,6 +186,30 @@ function ProfileMissing() {
             Create your LTReee
           </Link>
         </div>
+      </div>
+    </main>
+  );
+}
+
+function ProfileUnavailable() {
+  const router = useRouter();
+  return (
+    <main className="flex min-h-screen items-center justify-center px-5 text-center">
+      <div className="max-w-sm">
+        <h1 className="font-display text-2xl font-semibold">Profile temporarily unavailable</h1>
+        <p className="mt-2 text-sm text-muted-foreground">
+          We could not load this profile right now. Please try again shortly.
+        </p>
+        <button
+          type="button"
+          className="mt-6 rounded-lg bg-primary px-4 py-2 text-sm text-primary-foreground"
+          onClick={() => void router.invalidate()}
+        >
+          Try again
+        </button>
+        <Link to="/" className="ml-3 text-sm">
+          Home
+        </Link>
       </div>
     </main>
   );

@@ -48,15 +48,13 @@ export const getArenaStats = createServerFn({ method: "GET" })
 
     for (const e of events) {
       const key = e.project_id ?? `deleted:${e.project_title}`;
-      const entry =
-        byProject.get(key) ??
-        {
-          projectId: key,
-          title: e.project_title || "Removed project",
-          views: 0,
-          demoClicks: 0,
-          repoClicks: 0,
-        };
+      const entry = byProject.get(key) ?? {
+        projectId: key,
+        title: e.project_title || "Removed project",
+        views: 0,
+        demoClicks: 0,
+        repoClicks: 0,
+      };
       if (e.kind === "view") {
         views++;
         entry.views++;
@@ -72,7 +70,9 @@ export const getArenaStats = createServerFn({ method: "GET" })
     }
 
     const topProjects = [...byProject.values()]
-      .sort((a, b) => b.demoClicks + b.repoClicks - (a.demoClicks + a.repoClicks) || b.views - a.views)
+      .sort(
+        (a, b) => b.demoClicks + b.repoClicks - (a.demoClicks + a.repoClicks) || b.views - a.views,
+      )
       .slice(0, 10);
 
     return { views, clicks, last7Days, topProjects };

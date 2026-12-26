@@ -1,7 +1,7 @@
 {
   "name": "ltreee",
   "private": true,
-  "description": "LTReee — a link-in-bio page with a developer project arena.",
+  "description": "LTReee \u2014 a link-in-bio page with a developer project arena.",
   "sideEffects": false,
   "type": "module",
   "scripts": {
@@ -10,7 +10,9 @@
     "build:dev": "vite build --mode development",
     "preview": "vite preview",
     "lint": "eslint .",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "test": "node --experimental-strip-types --test tests/*.test.ts",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@ai-sdk/openai": "^4.0.78",
@@ -90,5 +92,8 @@
     "typescript": "^5.8.3",
     "typescript-eslint": "^8.56.1",
     "vite": "^8.2.0"
+  },
+  "engines": {
+    "node": ">=22.12.0"
   }
 }

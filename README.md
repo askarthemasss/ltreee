@@ -11,10 +11,10 @@ LTReee is a link-in-bio platform for people who build things. Every account gets
 - **Link management** with drag-and-drop ordering, visibility toggles, private links, and URL validation.
 - **Profile editor** with debounced autosave and a live preview.
 - **Embeddable widget** at `/embed/:username` with configurable layouts and themes.
-- **Analytics** for embed views, link clicks, project views, and demo/repo clicks.
+- **Analytics** record embed views, link clicks, project views, and demo/repo clicks when tracking requests succeed; network failures, blocked scripts or retries can affect counts.
 - **Public leaderboard** with per-project upvotes and downvotes.
 - **AI-assisted SEO** for profile titles and descriptions.
-- **Private storage** for avatars and project covers, served through cached public routes only when the profile is published.
+- **Private storage** for avatars and project covers. Public media endpoints check the currently published profile before serving and set cache headers; previously cached media can remain visible until caches expire (max-age 300 seconds with stale-while-revalidate up to 86400 seconds).
 - **SEO-ready** metadata, structured data, sitemap, and `noindex` on private pages.
 
 ## Tech stack
@@ -34,19 +34,20 @@ LTReee is a link-in-bio platform for people who build things. Every account gets
 
 ### Prerequisites
 
-- Node.js 22+
+- Node.js 22.12+ (CI pins 22.24.0 in `.node-version`; the installed Vite 8 requires Node >=22.12 on the Node 22 line)
 - npm 10+
-- A Supabase project
+- A dedicated isolated Supabase development project, or the Supabase CLI and Docker for a local instance
+- PostgreSQL client tools (`psql`) for read-only checks and isolated migration verification
 
 ### Install
 
 ```bash
-npm install
+npm ci
 ```
 
 ### Environment
 
-Copy `.env.example` to `.env.local` for local overrides, then fill in the values. The existing `.env` contains the project defaults; Vite loads `.env.local` first. Never put server secrets in a `VITE_`-prefixed variable — those are embedded in the browser bundle.
+A clean checkout contains only `.env.example`. Copy it to `.env.local` and fill in the URL and keys for your separate local/development Supabase project. Never copy production keys into a test environment. Vite reads `.env.local` for browser variables; provide server-only values to the server process using its environment or trusted local configuration. `cp .env.example .env.local` creates placeholders only. Never put server secrets in a `VITE_`-prefixed variable — those are embedded in the browser bundle.
 
 | Variable                        | Required        | Scope           | Purpose                                                                                 |
 | ------------------------------- | --------------- | --------------- | --------------------------------------------------------------------------------------- |
@@ -54,7 +55,7 @@ Copy `.env.example` to `.env.local` for local overrides, then fill in the values
 | `SUPABASE_PUBLISHABLE_KEY`      | Yes             | Server + client | Supabase publishable (anon) key                                                         |
 | `VITE_SUPABASE_URL`             | Yes             | Browser         | Same URL, exposed to Vite                                                               |
 | `VITE_SUPABASE_PUBLISHABLE_KEY` | Yes             | Browser         | Same publishable key, exposed to Vite                                                   |
-| `VITE_SUPABASE_PROJECT_ID`      | Yes             | Browser         | Project ref used by Supabase auth                                                       |
+| `SUPABASE_PROJECT_ID` / `VITE_SUPABASE_PROJECT_ID` | Optional | Server / browser | Project reference for local tooling/configuration; keep consistent with the selected development project. |
 | `SUPABASE_SERVICE_ROLE_KEY`     | Server features | Server only     | Admin client for tracking, storage proxies, and username checks. **Never expose this.** |
 | `EMBED_TRACK_SECRET`            | Embed analytics | Server only     | HMAC key for short-lived embed tokens. Generate with `openssl rand -base64 32`.         |
 | `OPENAI_API_KEY`                | AI SEO          | Server only     | API key for the OpenAI-compatible provider                                              |
@@ -69,18 +70,18 @@ The repository currently has two migration sets. Apply **both**, in this order:
 1. `supabase/migrations/*.sql` in filename (timestamp) order — core tables, RLS policies, storage policies, voting, and project events.
 2. `drizzle/migrations/*.sql` in numeric order — SEO columns, the `public_profiles` view, leaderboard views, and embed nonce columns/indexes.
 
-With the Supabase CLI:
+For a disposable local instance, review the local Supabase configuration, start it with `supabase start`, inspect `supabase status`, and apply Supabase migrations with `supabase migration up --local`. The CLI tracks migration versions; do not use a remote push or reset as a verification step.
+
+For the follow-up Drizzle migrations, first verify that the privately supplied `DATABASE_URL` points to your intended **fresh/isolated local** database and that the Supabase migration set has successfully applied:
 
 ```bash
-supabase link --project-ref <your-project-ref>
-supabase db push
+psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -c 'select current_database(), current_user, inet_server_addr();'
+npx drizzle-kit migrate --config=drizzle.config.ts
 ```
 
-`supabase db push` applies the `supabase/migrations` set. Apply the Drizzle set with `psql` (or your SQL editor) afterwards:
+Drizzle records migrations in its journal instead of blindly replaying SQL files. **Existing installations that previously ran raw SQL files may not have a Drizzle journal.** Do not rerun them or invent a baseline; inspect the schema and recorded migrations, back up the intended database and reconcile the existing migration history with the operator before applying pending changes. Stop on any migration error. No production migration is implied by this setup.
 
-```bash
-for f in drizzle/migrations/*.sql; do psql "$DATABASE_URL" -f "$f"; done
-```
+The reserved-username migration rejects new assignments and changed names that conflict with fixed routes. Existing colliding users are not renamed or blocked from editing unrelated fields; the dashboard offers an explicit rename. Before a separately approved rollout, an authorized operator can privately inventory colliding rows using the shared reserved list, contact affected owners and let them choose an available name. The reorder migration introduces authenticated owner-scoped RPCs that must be available before the new reorder UI is used. Apply both pending Supabase migrations first; they have not been applied to a production database by code-only verification.
 
 Then:
 
@@ -104,7 +105,9 @@ The dev server listens on `http://localhost:8080`.
 | `npm run build`     | Production build (Nitro, Cloudflare module preset) |
 | `npm run build:dev` | Development-mode build                             |
 | `npm run preview`   | Preview the production build                       |
-| `npm run lint`      | Run ESLint                                         |
+| `npm run lint`      | Run ESLint (including formatting checks)           |
+| `npm run typecheck` | Run TypeScript type checks                         |
+| `npm test`         | Run offline profile, reorder, route inventory tests |
 | `npm run format`    | Format with Prettier                               |
 
 ## Project structure
@@ -146,7 +149,7 @@ Server-only modules use the `.server.ts` suffix or are imported dynamically insi
 - Writes are owner-scoped through RLS, with bearer-token middleware on protected server functions.
 - The service-role key is only used in server modules.
 - Embed tracking uses HMAC-signed, short-lived tokens with replay protection.
-- Avatar and cover proxies only serve files belonging to published profiles.
+- Avatar and cover origin proxies check that files belong to a published profile; cached copies may outlive an unpublish operation until cache expiration.
 - Private and authenticated pages send `noindex`.
 
 ## Deployment
@@ -156,9 +159,12 @@ Server-only modules use the `.server.ts` suffix or are imported dynamically insi
 ## Before opening a pull request
 
 ```bash
-npx tsc --noEmit
+npm run typecheck
 npm run lint
+npm test
 npm run build
 ```
 
-There is no automated test suite yet; the checks above are the current baseline.
+The [no-deployment CI workflow](.github/workflows/ci.yml) runs all the checks above and exercises both new migrations against an empty, disposable PostgreSQL 16 service with synthetic identities and RLS policies: legacy reserved-name preservation and explicit rename, reserved insert/update rejection, atomic rollback, owner and anonymous isolation, invalid/stale ordering, and link/project reorder success. These fixtures do not use live Supabase or apply migrations to any deployed database.
+
+Before a separately approved deployment, verify sign-in, reserved username rejection, explicit rename for an affected test profile, link/project ordering and retry after a simulated failure, published/unpublished pages and outage retry, privacy toggles, share metadata, and media-cache behavior in the isolated instance. Do not use paid AI calls for routine smoke tests.

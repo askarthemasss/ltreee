@@ -78,13 +78,21 @@ export const getLeaderboard = createServerFn({ method: "GET" }).handler(
       return [];
     }
 
-    const first = <T,>(value: T | T[] | null): T | null =>
+    const first = <T>(value: T | T[] | null): T | null =>
       Array.isArray(value) ? (value[0] ?? null) : value;
 
     const rows = data as unknown as Row[];
     return rows
       .map((r) => ({ r, p: first(r.profiles), t: first(r.project_vote_totals) }))
-      .filter((x): x is { r: Row; p: NonNullable<Row["profiles"]>; t: null | { upvotes: number; downvotes: number; score: number } } => Boolean(x.p))
+      .filter(
+        (
+          x,
+        ): x is {
+          r: Row;
+          p: NonNullable<Row["profiles"]>;
+          t: null | { upvotes: number; downvotes: number; score: number };
+        } => Boolean(x.p),
+      )
       .map(({ r, p, t }) => ({
         id: r.id,
         title: r.title,

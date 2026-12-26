@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { Check, Copy, ExternalLink, Loader2 } from "lucide-react";
-import { normalizeUrl } from "@/lib/validation";
+import { normalizeUrl, usernameError } from "@/lib/validation";
+import { mergePublicLinkOrder } from "@/lib/reorder";
 import { profileUrl, profileUrlDisplay } from "@/lib/site-url";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -94,8 +95,14 @@ function Onboarding() {
             onChange={(e) => setDisplayName(e.target.value)}
           />
         </div>
-        <Button type="submit" className="w-full" disabled={status !== "available" || createProfile.isPending}>
-          {createProfile.isPending ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : null}
+        <Button
+          type="submit"
+          className="w-full"
+          disabled={status !== "available" || createProfile.isPending}
+        >
+          {createProfile.isPending ? (
+            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+          ) : null}
           Create my LTReee
         </Button>
       </form>
@@ -109,6 +116,7 @@ function Editor({ profile }: { profile: NonNullable<ReturnType<typeof useProfile
   const links = useLinkMutations(profile.id);
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved">("idle");
   const [copied, setCopied] = useState(false);
+  const reservedCurrent = usernameError(profile.username) === "That username is reserved";
 
   const [draft, setDraft] = useState<ProfileDraft>({
     display_name: profile.display_name ?? "",
@@ -189,7 +197,9 @@ function Editor({ profile }: { profile: NonNullable<ReturnType<typeof useProfile
         <section className="flex flex-col gap-4 rounded-2xl glass p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
           <div className="min-w-0">
             <h1 className="font-display text-lg font-semibold">Your page</h1>
-            <p className="mt-1 truncate text-sm text-muted-foreground">{profileUrlDisplay(profile.username)}</p>
+            <p className="mt-1 truncate text-sm text-muted-foreground">
+              {profileUrlDisplay(profile.username)}
+            </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Button
@@ -200,7 +210,11 @@ function Editor({ profile }: { profile: NonNullable<ReturnType<typeof useProfile
                 setCopied(true);
               }}
             >
-              {copied ? <Check className="size-4" aria-hidden="true" /> : <Copy className="size-4" aria-hidden="true" />}
+              {copied ? (
+                <Check className="size-4" aria-hidden="true" />
+              ) : (
+                <Copy className="size-4" aria-hidden="true" />
+              )}
               {copied ? "Copied" : "Copy link"}
             </Button>
             <Button variant="ghost" size="sm" asChild>
@@ -222,6 +236,18 @@ function Editor({ profile }: { profile: NonNullable<ReturnType<typeof useProfile
           </div>
         </section>
 
+        {reservedCurrent && (
+          <section className="rounded-2xl glass p-5">
+            <h2 className="font-semibold">Choose a new public username</h2>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Your current username conflicts with an application route. Your data is unchanged;
+              choose a new public address when ready.
+            </p>
+            <a href="#account-heading" className="mt-4 inline-block text-sm text-primary underline">
+              Change your username in Account &amp; settings
+            </a>
+          </section>
+        )}
         <ProfileEditor
           profile={profile}
           draft={draft}
@@ -247,7 +273,15 @@ function Editor({ profile }: { profile: NonNullable<ReturnType<typeof useProfile
           onDelete={async (id) => {
             await links.remove.mutateAsync(id);
           }}
-          onReorder={(ordered: LinkRow[]) => links.reorder.mutate(ordered)}
+          reorderPending={links.reorder.isPending}
+          onReorder={(ordered: LinkRow[]) => {
+            try {
+              links.reorder.mutate(mergePublicLinkOrder(linksQuery.data ?? [], ordered));
+            } catch {
+              toast.error("Link order changed. Reloading; please retry.");
+              void linksQuery.refetch();
+            }
+          }}
         />
 
         <SeoGenerator
@@ -298,10 +332,7 @@ function AccountSettings({ profile }: { profile: Profile }) {
   }
 
   return (
-    <section
-      className="space-y-5 rounded-2xl glass p-5 sm:p-6"
-      aria-labelledby="account-heading"
-    >
+    <section className="space-y-5 rounded-2xl glass p-5 sm:p-6" aria-labelledby="account-heading">
       <div className="border-b border-border pb-4">
         <h2 id="account-heading" className="font-display text-lg font-semibold">
           Account & settings
@@ -323,7 +354,9 @@ function AccountSettings({ profile }: { profile: Profile }) {
           onClick={() => void saveUsername()}
           disabled={!changed || status !== "available" || updateProfile.isPending}
         >
-          {updateProfile.isPending ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : null}
+          {updateProfile.isPending ? (
+            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+          ) : null}
           Save username
         </Button>
       </div>

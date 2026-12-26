@@ -6,7 +6,8 @@ import { prettyUrl } from "@/lib/validation";
 import { Button } from "@/components/ui/button";
 import type { PublicProject } from "@/lib/public-profile.functions";
 
-const isSafeHttpUrl = (u: string | null | undefined) => Boolean(u && /^https?:\/\//i.test(u.trim()));
+const isSafeHttpUrl = (u: string | null | undefined) =>
+  Boolean(u && /^https?:\/\//i.test(u.trim()));
 
 type TrackKind = "view" | "demo_click" | "repo_click";
 
@@ -90,7 +91,11 @@ function ProjectCard({
         {demo || repo ? (
           <div className="mt-auto flex flex-wrap items-center gap-2 border-t border-arena-line pt-5">
             {demo ? (
-              <Button asChild size="sm" className="rounded-sm bg-arena-bright text-arena-void hover:bg-arena-signal">
+              <Button
+                asChild
+                size="sm"
+                className="rounded-sm bg-arena-bright text-arena-void hover:bg-arena-signal"
+              >
                 <a
                   href={demo}
                   target="_blank"
@@ -104,7 +109,12 @@ function ProjectCard({
               </Button>
             ) : null}
             {repo ? (
-              <Button asChild size="sm" variant="outline" className="rounded-sm border-arena-line bg-transparent text-arena-bright hover:border-arena-signal hover:bg-arena-signal/10">
+              <Button
+                asChild
+                size="sm"
+                variant="outline"
+                className="rounded-sm border-arena-line bg-transparent text-arena-bright hover:border-arena-signal hover:bg-arena-signal/10"
+              >
                 <a
                   href={repo}
                   target="_blank"
@@ -120,7 +130,9 @@ function ProjectCard({
         ) : null}
 
         {demo ? (
-          <p className="mt-3 truncate font-arena text-[0.625rem] uppercase text-arena-dim">{prettyUrl(demo)}</p>
+          <p className="mt-3 truncate font-arena text-[0.625rem] uppercase text-arena-dim">
+            {prettyUrl(demo)}
+          </p>
         ) : null}
       </div>
     </article>
@@ -206,9 +218,19 @@ export function ArenaView({
           </p>
         ) : (
           <div className="arena-constellation relative grid gap-8 pb-12 md:grid-cols-2 lg:grid-cols-3">
-            <svg aria-hidden="true" className="absolute inset-0 hidden size-full md:block" preserveAspectRatio="none">
-              <path className="arena-path" d="M 0 34 C 190 34, 210 76, 420 76 S 650 18, 880 48 S 1090 82, 1440 38" />
-              <path className="arena-path arena-path-delayed" d="M 80 100 C 280 65, 360 130, 560 96 S 900 74, 1180 115" />
+            <svg
+              aria-hidden="true"
+              className="absolute inset-0 hidden size-full md:block"
+              preserveAspectRatio="none"
+            >
+              <path
+                className="arena-path"
+                d="M 0 34 C 190 34, 210 76, 420 76 S 650 18, 880 48 S 1090 82, 1440 38"
+              />
+              <path
+                className="arena-path arena-path-delayed"
+                d="M 80 100 C 280 65, 360 130, 560 96 S 900 74, 1180 115"
+              />
             </svg>
             {projects.map((project, i) => (
               <ProjectCard
@@ -222,10 +244,24 @@ export function ArenaView({
         )}
 
         <footer className="grid grid-cols-2 gap-6 border-t border-arena-line pt-7 font-arena text-[0.625rem] uppercase text-arena-dim sm:grid-cols-4">
-          <div><p>Projects</p><p className="mt-1 text-lg font-bold text-arena-bright">{String(projects.length).padStart(2, "0")}</p></div>
-          <div><p>Signal</p><p className="mt-1 text-lg font-bold text-arena-signal">Stable</p></div>
-          <div><p>Visibility</p><p className="mt-1 text-lg font-bold text-arena-bright">Public</p></div>
-          <div><p>System</p><p className="mt-1 text-lg font-bold text-arena-bright">LTReee</p></div>
+          <div>
+            <p>Projects</p>
+            <p className="mt-1 text-lg font-bold text-arena-bright">
+              {String(projects.length).padStart(2, "0")}
+            </p>
+          </div>
+          <div>
+            <p>Signal</p>
+            <p className="mt-1 text-lg font-bold text-arena-signal">Stable</p>
+          </div>
+          <div>
+            <p>Visibility</p>
+            <p className="mt-1 text-lg font-bold text-arena-bright">Public</p>
+          </div>
+          <div>
+            <p>System</p>
+            <p className="mt-1 text-lg font-bold text-arena-bright">LTReee</p>
+          </div>
         </footer>
       </div>
     </section>

@@ -7,7 +7,6 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { MarketingFooter } from "@/components/MarketingLayout";
 import { useSession } from "@/hooks/useSession";
 
-
 const TITLE = "LTReee — Free Link in Bio Page for All Your Links";
 const DESCRIPTION =
   "Create a free link in bio page in two minutes. Put your portfolio, socials, projects and contact links on one simple, fast profile you can share anywhere.";
@@ -73,7 +72,6 @@ export const Route = createFileRoute("/")({
   component: Landing,
 });
 
-
 const EXAMPLE_PROFILE = {
   username: "askar",
   display_name: "Mohamed Askar",
@@ -93,7 +91,11 @@ const EXAMPLE_LINKS = [
 const STEPS = [
   { icon: Sparkles, title: "Create", body: "Claim your username and add a name, bio and photo." },
   { icon: Link2, title: "Add", body: "Drop in every link worth sharing and put them in order." },
-  { icon: Share2, title: "Share", body: "Publish and paste your one link anywhere people find you." },
+  {
+    icon: Share2,
+    title: "Share",
+    body: "Publish and paste your one link anywhere people find you.",
+  },
 ];
 
 const BENEFITS = [
@@ -171,7 +173,10 @@ function Landing() {
   return (
     <div className="min-h-screen">
       <header className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-5 py-6">
-        <Link to="/" className="flex shrink-0 items-center gap-2 font-display text-lg font-semibold">
+        <Link
+          to="/"
+          className="flex shrink-0 items-center gap-2 font-display text-lg font-semibold"
+        >
           <span className="grid size-8 place-items-center rounded-full border border-primary/40 text-primary">
             <span className="size-2 rounded-full bg-primary" />
           </span>
@@ -198,7 +203,6 @@ function Landing() {
         </nav>
       </header>
 
-
       <main>
         <section className="mx-auto grid w-full max-w-6xl gap-12 px-5 pb-16 pt-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:pt-20">
           <div>
@@ -210,8 +214,8 @@ function Landing() {
               <span className="text-gradient">One link.</span> Your whole universe.
             </h1>
             <p className="mt-5 max-w-xl text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg">
-              Bring your portfolio, socials, projects, and everything you want to share into one simple
-              profile.
+              Bring your portfolio, socials, projects, and everything you want to share into one
+              simple profile.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button asChild size="lg">
@@ -253,7 +257,9 @@ function Landing() {
                 <Trophy className="size-5" aria-hidden="true" />
               </span>
               <div>
-                <h2 className="font-display text-lg font-semibold sm:text-xl">Developer leaderboard</h2>
+                <h2 className="font-display text-lg font-semibold sm:text-xl">
+                  Developer leaderboard
+                </h2>
                 <p className="mt-1 text-sm text-muted-foreground">
                   Projects ranked by the community. See who's on top — and push your favourites up.
                 </p>
@@ -261,7 +267,10 @@ function Landing() {
             </div>
             <span className="inline-flex items-center gap-2 text-sm font-medium text-primary">
               View leaderboard
-              <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+              <ArrowRight
+                className="size-4 transition-transform group-hover:translate-x-1"
+                aria-hidden="true"
+              />
             </span>
           </Link>
         </section>
@@ -286,15 +295,19 @@ function Landing() {
           </div>
         </section>
 
-        <section id="example" className="mx-auto w-full max-w-6xl scroll-mt-16 px-5 py-16" aria-labelledby="example-heading">
+        <section
+          id="example"
+          className="mx-auto w-full max-w-6xl scroll-mt-16 px-5 py-16"
+          aria-labelledby="example-heading"
+        >
           <div className="grid gap-10 lg:grid-cols-2 lg:items-center">
             <div>
               <h2 id="example-heading" className="font-display text-2xl font-semibold sm:text-3xl">
                 This is what people see
               </h2>
               <p className="mt-4 max-w-md text-sm leading-relaxed text-muted-foreground sm:text-base">
-                A calm, fast page built for phones first — because most people will open your link from a
-                social app. No clutter, no noise, just the things you want found.
+                A calm, fast page built for phones first — because most people will open your link
+                from a social app. No clutter, no noise, just the things you want found.
               </p>
               <ul className="mt-6 space-y-2 text-sm text-muted-foreground">
                 <li>• Works beautifully with just two or three links</li>
@@ -344,7 +357,6 @@ function Landing() {
                 </Link>
               )}
             </Button>
-
           </div>
         </section>
         <section className="mx-auto w-full max-w-6xl px-5 pb-16" aria-labelledby="guides">
@@ -353,7 +365,11 @@ function Landing() {
           </h2>
           <div className="mt-6 grid gap-4 sm:grid-cols-2">
             {GUIDES.map((g) => (
-              <Link key={g.to} to={g.to} className="rounded-2xl glass p-5 transition-colors hover:bg-accent/10">
+              <Link
+                key={g.to}
+                to={g.to}
+                className="rounded-2xl glass p-5 transition-colors hover:bg-accent/10"
+              >
                 <h3 className="text-base font-semibold">{g.title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{g.body}</p>
               </Link>
@@ -366,4 +382,3 @@ function Landing() {
     </div>
   );
 }
-

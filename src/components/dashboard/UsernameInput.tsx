@@ -69,9 +69,15 @@ export function UsernameInput({
           placeholder="askar"
         />
         <span className="absolute right-3 top-1/2 -translate-y-1/2">
-          {status === "checking" ? <Loader2 className="size-4 animate-spin text-muted-foreground" aria-hidden="true" /> : null}
-          {status === "available" ? <Check className="size-4 text-success" aria-hidden="true" /> : null}
-          {status === "taken" || status === "invalid" ? <X className="size-4 text-destructive" aria-hidden="true" /> : null}
+          {status === "checking" ? (
+            <Loader2 className="size-4 animate-spin text-muted-foreground" aria-hidden="true" />
+          ) : null}
+          {status === "available" ? (
+            <Check className="size-4 text-success" aria-hidden="true" />
+          ) : null}
+          {status === "taken" || status === "invalid" ? (
+            <X className="size-4 text-destructive" aria-hidden="true" />
+          ) : null}
         </span>
       </div>
       <p

@@ -69,7 +69,10 @@ export const Route = createFileRoute("/sitemap.xml")({
             .select("id, username")
             .eq("is_published", true);
           const idByUsername = new Map(
-            ((arenaProfiles ?? []) as { id: string; username: string }[]).map((p) => [p.id, p.username]),
+            ((arenaProfiles ?? []) as { id: string; username: string }[]).map((p) => [
+              p.id,
+              p.username,
+            ]),
           );
           const { data: projects } = await supabase
             .from("projects")
@@ -89,8 +92,6 @@ export const Route = createFileRoute("/sitemap.xml")({
             });
           }
         }
-
-
 
         const urls = entries.map((e) =>
           [
