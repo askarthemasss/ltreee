@@ -174,3 +174,22 @@ Before a separately approved deployment, verify sign-in, reserved username rejec
 See [AGENTS.md](AGENTS.md) for repository instructions, [SECURITY.md](SECURITY.md) for private reporting, and the pull request/issue templates for evidence and acceptance criteria. Use the existing locked package manager and CI commands above. Small incremental commits, normal merge, exact-head green CI and an actual GitHub Codex review are the delivery gate; resolve actionable findings and re-review after further changes. Verify main CI separately. Automated dependency PRs are deliberately bounded and are reviewed like any other PR, never auto-merged. The no-deployment workflows do not authorize provider calls, production database changes or release/sync.
 
 Routine Dependabot proposals are individual minor/patch updates. TanStack Start/Router/plugin minor and patch proposals failed typechecking (including loss of the server route type contract), so routine @tanstack/* version updates at all semver levels are deferred pending a coordinated, manually tested compatibility PR. Other majors (including ESLint and Actions) also need manual review. Weekly proposal limits stay at two package PRs and one Actions PR. The restrictions target ordinary version updates; security updates are handled through the repository's security update settings and still require compatibility checks. Never bypass a failed install, typecheck or build to merge a dependency update.
+
+
+### Public analytics and leaderboard reliability
+
+Anonymous project, leaderboard, and embed tracking shares a best-effort in-memory
+admission budget of 300 event units per minute and eight concurrent requests per
+server process (a project batch consumes one unit per distinct requested
+project). Request bodies are capped at 16 KiB. Project and leaderboard clients
+send a random event ID for short-lived replay suppression; these are not
+authentication tokens. Existing signed embed nonce constraints reject persisted
+duplicate events. Only confirmed inserts return 200, expected replays return
+204, and throttled/unavailable tracking returns 429/503 with Retry-After.
+Analytics is intentionally non-blocking for visitors; no IP addresses are used
+for admission. These protections are not a durable or multi-replica quota.
+
+The public leaderboard reads published, visible, opted-in projects in stable
+ID pages before returning the globally ranked top 200, retaining only a bounded
+top list in memory. A failed page is an error rather than an empty leaderboard;
+rankings across concurrent changes are best effort, not a database snapshot.
