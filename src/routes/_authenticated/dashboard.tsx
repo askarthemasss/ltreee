@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { Check, Copy, ExternalLink, Loader2 } from "lucide-react";
-import { normalizeUrl } from "@/lib/validation";
+import { normalizeUrl, usernameError } from "@/lib/validation";
 import { profileUrl, profileUrlDisplay } from "@/lib/site-url";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -109,6 +109,9 @@ function Editor({ profile }: { profile: NonNullable<ReturnType<typeof useProfile
   const links = useLinkMutations(profile.id);
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved">("idle");
   const [copied, setCopied] = useState(false);
+  const [replacement, setReplacement] = useState("");
+  const [replacementStatus, setReplacementStatus] = useState<UsernameStatus>("idle");
+  const reservedCurrent = usernameError(profile.username) === "That username is reserved";
 
   const [draft, setDraft] = useState<ProfileDraft>({
     display_name: profile.display_name ?? "",
@@ -222,6 +225,25 @@ function Editor({ profile }: { profile: NonNullable<ReturnType<typeof useProfile
           </div>
         </section>
 
+        {reservedCurrent && (
+          <section className="rounded-2xl glass p-5">
+            <h2 className="font-semibold">Choose a new public username</h2>
+            <p className="mt-2 text-sm text-muted-foreground">Your current username conflicts with an application route. Your data is unchanged; choose a new public address when ready.</p>
+            <form className="mt-4 space-y-4" onSubmit={async (event) => {
+              event.preventDefault();
+              if (replacementStatus !== "available" || usernameError(replacement)) return;
+              try {
+                await updateProfile.mutateAsync({ id: profile.id, username: replacement });
+                toast.success("Public username updated");
+              } catch {
+                toast.error("Could not change the username. Check availability and try again.");
+              }
+            }}>
+              <UsernameInput value={replacement} onChange={setReplacement} onStatusChange={setReplacementStatus} />
+              <Button type="submit" disabled={replacementStatus !== "available" || updateProfile.isPending}>Change username</Button>
+            </form>
+          </section>
+        )}
         <ProfileEditor
           profile={profile}
           draft={draft}
