@@ -43,6 +43,7 @@ function ArenaEditorPage() {
   const projects = projectsQuery.data ?? [];
 
   function move(index: number, direction: -1 | 1) {
+    if (mutations.reorder.isPending) return;
     const next = [...projects];
     const target = index + direction;
     if (target < 0 || target >= next.length) return;
@@ -194,7 +195,7 @@ function ArenaEditorPage() {
                   size="icon"
                   variant="ghost"
                   aria-label="Move up"
-                  disabled={index === 0}
+                  disabled={mutations.reorder.isPending || index === 0}
                   onClick={() => move(index, -1)}
                 >
                   <ArrowUp className="size-4" aria-hidden="true" />
@@ -203,7 +204,7 @@ function ArenaEditorPage() {
                   size="icon"
                   variant="ghost"
                   aria-label="Move down"
-                  disabled={index === projects.length - 1}
+                  disabled={mutations.reorder.isPending || index === projects.length - 1}
                   onClick={() => move(index, 1)}
                 >
                   <ArrowDown className="size-4" aria-hidden="true" />
