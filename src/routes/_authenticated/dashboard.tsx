@@ -269,6 +269,7 @@ function Editor({ profile }: { profile: NonNullable<ReturnType<typeof useProfile
           onDelete={async (id) => {
             await links.remove.mutateAsync(id);
           }}
+          reorderPending={links.reorder.isPending}
           onReorder={(ordered: LinkRow[]) => links.reorder.mutate(ordered)}
         />
 
