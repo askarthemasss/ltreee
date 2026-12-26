@@ -9,16 +9,14 @@ updates:
     ignore:
       - dependency-name: "*"
         update-types: [version-update:semver-major]
-      # TanStack Start's removed inputValidator API showed that minors
-      # need coordinated migration and compatibility testing.
+      # TanStack minor AND patch proposals have failed typecheck.
+      # Defer routine version updates until a coordinated manual migration.
+      # These version-update rules do not disable security updates.
       - dependency-name: "@tanstack/*"
-        update-types: [version-update:semver-minor]
-    # Only the coupled Start/router/plugin patch family is grouped.
-    groups:
-      tanstack-router-patches:
-        applies-to: version-updates
-        patterns: ["@tanstack/react-start", "@tanstack/react-router", "@tanstack/router-plugin"]
-        update-types: [patch]
+        update-types:
+          - version-update:semver-patch
+          - version-update:semver-minor
+          - version-update:semver-major
   - package-ecosystem: github-actions
     directory: /
     schedule:
