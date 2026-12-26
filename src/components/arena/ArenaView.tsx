@@ -16,7 +16,12 @@ function track(username: string, kind: TrackKind, projectIds: string[]) {
   try {
     void fetch("/api/public/project-event", {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: {
+        "content-type": "application/json",
+        ...(typeof crypto.randomUUID === "function"
+          ? { "x-ltreee-event-id": crypto.randomUUID() }
+          : {}),
+      },
       body: JSON.stringify({ username, kind, projectIds }),
       keepalive: true,
     }).catch(() => {});

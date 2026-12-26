@@ -15,9 +15,10 @@ export const Route = createFileRoute("/api/public/embed-click")({
   server: {
     handlers: {
       POST: async ({ request }) => {
+        const { analyticsGuard, readAnalyticsJson } = await import("@/lib/analytics-guard.server");
         let body: unknown;
         try {
-          body = await request.json();
+          body = await readAnalyticsJson(request);
         } catch {
           return new Response("Bad request", { status: 400 });
         }
@@ -30,35 +31,11 @@ export const Route = createFileRoute("/api/public/embed-click")({
         if (!verified) return new Response("Forbidden", { status: 403 });
 
         const { linkId, layout, theme } = parsed.data;
-        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-
-        const { data: profile } = await supabaseAdmin
-          .from("profiles")
-          .select("id")
-          .eq("id", verified.profileId)
-          .eq("is_published", true)
-          .maybeSingle();
-        if (!profile) return new Response("Not found", { status: 404 });
-
-        // Only count clicks for links that actually belong to this profile.
-        const { data: link } = await supabaseAdmin
-          .from("links")
-          .select("id")
-          .eq("id", linkId)
-          .eq("profile_id", profile.id)
-          .eq("is_private", false)
-          .maybeSingle();
-        if (!link) return new Response("Not found", { status: 404 });
-
-        // One click per link per token: the unique (nonce, link_id) index rejects replays.
-        await supabaseAdmin.from("embed_clicks" as never).insert({
-          profile_id: profile.id,
-          link_id: linkId,
-          layout,
-          theme,
-          nonce: verified.nonce,
-        } as never);
-        return new Response("ok");
+        return analyticsGuard.run(undefined, 1, async () => {
+          const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+          const { recordEmbedClick } = await import("@/lib/public-analytics-data.server");
+          return recordEmbedClick(supabaseAdmin, verified, linkId, layout, theme);
+        });
       },
     },
   },
