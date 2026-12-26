@@ -474,7 +474,8 @@ export type Database = {
       }
     }
     Functions: {
-      [_ in never]: never
+      reorder_links: { Args: { p_profile_id: string; p_expected_ids: string[]; p_ordered_ids: string[] }; Returns: undefined }
+      reorder_projects: { Args: { p_profile_id: string; p_expected_ids: string[]; p_ordered_ids: string[] }; Returns: undefined }
     }
     Enums: {
       [_ in never]: never
