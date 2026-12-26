@@ -160,7 +160,18 @@ Server-only modules use the `.server.ts` suffix or are imported dynamically insi
 
 ## Deployment
 
-`npm run build` produces a Nitro server bundle in `.output/` targeting Cloudflare Workers by default; this is the intended build preset, not evidence of a healthy deployed Cloudflare instance. On 2026-12-26, the existing Vercel alias [link-orbit-hub.vercel.app](https://link-orbit-hub.vercel.app) pointed to an older READY deployment and returned HTTP 500; current hosted revision and migration readiness are unverified. A local direct Node invocation of the built Nitro Worker returned HTTP 500 (`createCsrfMiddleware is not a function`) before and after the SEO fix; the transformed Vite development server-function regression passes, but production runtime smoke remains a separate rollout blocker. No hosting switch or deployment was performed. See release gate [#12](https://github.com/askarthemasss/ltreee/issues/12). Deploy that output with Wrangler or your hosting provider's Nitro integration, and set the server-side environment variables (`SUPABASE_SERVICE_ROLE_KEY`, `EMBED_TRACK_SECRET`, and the AI variables) in the hosting dashboard.
+`npm run build` produces a Nitro server bundle in `.output/` targeting Cloudflare Workers by default for local builds, but this is only a build preset. The existing Vercel Git integration selects the Nitro Vercel preset automatically; its production build log confirms Node 24 and web entry format. No hosting migration or account setting change is needed.
+
+On 2026-12-26 the existing [Vercel alias](https://link-orbit-hub.vercel.app) pointed to READY deployment of main `5dc7776ab59c0f7ee3c64a19eb73b63500f5bb58`, but public GETs returned HTTP 500. Scoped runtime logs confirmed `createCsrfMiddleware is not a function`. Nitro's server chunk split introduced a cyclic initialization dependency in TanStack Start; the build now bundles the server in one file while preserving CSRF middleware and client asset splitting.
+
+Validate the actual existing host's artifact without any real credentials or deployment:
+
+```bash
+NITRO_PRESET=vercel npm run build
+node tests/seo-dev-entrypoint.mjs --built-vercel
+```
+
+The fixture invokes the generated Vercel web handler under Node 24, checks root/developers/leaderboard 200, a synthetic missing profile 404, invalid public analytics 400, cross-site/missing-origin CSRF 403, and actual SEO server-function auth/quota/failure/success/finalization using intercepted synthetic Supabase and provider responses. No live network calls are allowed. The hosting health and deployed revision must still be rechecked; exact hosted database migration history, backups, permissions and data are unverified, so [#12](https://github.com/askarthemasss/ltreee/issues/12) remains open. Do not apply migrations to a different Supabase project; verify the intended target first.
 
 ## Before opening a pull request
 
@@ -171,7 +182,7 @@ npm test
 npm run build
 ```
 
-The [Verify LTReee (no deployment)](.github/workflows/ci.yml) workflow runs on pull requests and pushes to `main`. The `application` job runs locked install, typecheck, lint, offline tests, actual SEO server-function request through a temporary loopback Vite server with synthetic auth/RPC/provider responses, and build; the `migrations` job exercises migrations against an empty, disposable PostgreSQL 16 service using synthetic identities and RLS policies: legacy reserved-name preservation and explicit rename, reserved insert/update rejection, atomic rollback, owner and anonymous isolation, invalid/stale ordering, and link/project reorder success, plus SEO quota privileges, daily limits, expiry and concurrent reservations in separate PostgreSQL sessions. These fixtures do not use live Supabase or apply migrations to any deployed database.
+The [Verify LTReee (no deployment)](.github/workflows/ci.yml) workflow runs on pull requests and pushes to `main`. The `application` job runs locked install, typecheck, lint, offline tests, actual SEO server-function request through a temporary loopback Vite server with synthetic auth/RPC/provider responses, and default build, then switches to Node 24.24.0 for a Vercel-preset build and direct built-handler runtime smoke with synthetic fixtures; the `migrations` job exercises migrations against an empty, disposable PostgreSQL 16 service using synthetic identities and RLS policies: legacy reserved-name preservation and explicit rename, reserved insert/update rejection, atomic rollback, owner and anonymous isolation, invalid/stale ordering, and link/project reorder success, plus SEO quota privileges, daily limits, expiry and concurrent reservations in separate PostgreSQL sessions. These fixtures do not use live Supabase or apply migrations to any deployed database.
 
 Before a separately approved deployment, verify sign-in, reserved username rejection, explicit rename for an affected test profile, link/project ordering and retry after a simulated failure, published/unpublished pages and outage retry, privacy toggles, share metadata, and media-cache behavior in the isolated instance. Do not use paid AI calls for routine smoke tests.
 
