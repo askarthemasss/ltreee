@@ -1,4 +1,4 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound, useRouter } from "@tanstack/react-router";
 import { PublicProfileView } from "@/components/PublicProfileView";
 import { ArenaView } from "@/components/arena/ArenaView";
 import { avatarSrc } from "@/lib/avatar";
@@ -20,7 +20,7 @@ export const Route = createFileRoute("/$username")({
     if (!loaderData) {
       return {
         meta: [
-          { title: "Page not found — LTReee" },
+          { title: "Profile unavailable — LTReee" },
           { name: "robots", content: "noindex" },
         ],
       };
@@ -96,7 +96,7 @@ export const Route = createFileRoute("/$username")({
       ],
     };
   },
-  errorComponent: ProfileMissing,
+  errorComponent: ProfileUnavailable,
   notFoundComponent: ProfileMissing,
   component: PublicProfilePage,
 });
@@ -181,6 +181,21 @@ function ProfileMissing() {
             Create your LTReee
           </Link>
         </div>
+      </div>
+    </main>
+  );
+}
+
+
+function ProfileUnavailable() {
+  const router = useRouter();
+  return (
+    <main className="flex min-h-screen items-center justify-center px-5 text-center">
+      <div className="max-w-sm">
+        <h1 className="font-display text-2xl font-semibold">Profile temporarily unavailable</h1>
+        <p className="mt-2 text-sm text-muted-foreground">We could not load this profile right now. Please try again shortly.</p>
+        <button type="button" className="mt-6 rounded-lg bg-primary px-4 py-2 text-sm text-primary-foreground" onClick={() => void router.invalidate()}>Try again</button>
+        <Link to="/" className="ml-3 text-sm">Home</Link>
       </div>
     </main>
   );
