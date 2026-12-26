@@ -73,7 +73,7 @@ export const getMyVotes = createServerFn({ method: "GET" })
 /** Cast, switch or remove a vote. `value` of 0 removes the existing vote. */
 export const castVote = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data: { projectId: string; value: -1 | 0 | 1 }) => {
+  .validator((data: { projectId: string; value: -1 | 0 | 1 }) => {
     const projectId = String(data.projectId ?? "");
     if (!projectId) throw new Error("Missing project");
     const value = Number(data.value);

@@ -6,7 +6,7 @@ import { usernameError } from "./validation";
 
 export const checkUsernameAvailability = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data: unknown) => z.object({ username: z.string().max(64) }).parse(data))
+  .validator((data: unknown) => z.object({ username: z.string().max(64) }).parse(data))
   .handler(async ({ data, context }) => {
     const username = data.username.toLowerCase().trim();
     if (usernameError(username)) {

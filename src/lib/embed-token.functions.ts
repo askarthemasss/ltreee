@@ -3,7 +3,7 @@ import { z } from "zod";
 
 /** Issues a signed tracking token for a published profile's embed render. */
 export const getEmbedToken = createServerFn({ method: "GET" })
-  .inputValidator((data: unknown) => z.object({ username: z.string().min(1).max(50) }).parse(data))
+  .validator((data: unknown) => z.object({ username: z.string().min(1).max(50) }).parse(data))
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { issueEmbedToken } = await import("./embed-token.server");

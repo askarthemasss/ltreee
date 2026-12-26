@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { usernameError } from "@/lib/validation";
 import { toast } from "sonner";
 import { reorderRows } from "@/lib/reorder";
+import { pendingMigrationRpc } from "@/lib/pending-migration-rpc";
 import type { Database } from "@/integrations/supabase/types";
 
 export type Profile = Database["public"]["Tables"]["profiles"]["Row"];
@@ -134,7 +135,9 @@ export function useLinkMutations(profileId: string | undefined) {
   const reorder = useMutation({
     scope: { id: `links-reorder:${profileId}` },
     mutationFn: (ordered: LinkRow[]) =>
-      reorderRows(profileId, ordered, (args) => supabase.rpc("reorder_links", args)),
+      reorderRows(profileId, ordered, (args) =>
+        pendingMigrationRpc(supabase)<void>("reorder_links", args),
+      ),
     onError: () =>
       toast.error("Could not save order. The latest order will be reloaded; please retry."),
     onSettled: invalidate,

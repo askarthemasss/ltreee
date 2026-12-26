@@ -11,7 +11,7 @@ import {
 export type { PublicProfile, PublicLink, PublicProject } from "./public-profile-data";
 
 export const getPublicProfile = createServerFn({ method: "GET" })
-  .inputValidator((data: { username: string }) => ({
+  .validator((data: { username: string }) => ({
     username: String(data.username ?? "").toLowerCase(),
   }))
   .handler(async ({ data }): Promise<PublicProfile | null> => {

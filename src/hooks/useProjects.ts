@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { reorderRows } from "@/lib/reorder";
+import { pendingMigrationRpc } from "@/lib/pending-migration-rpc";
 import type { Database } from "@/integrations/supabase/types";
 
 export type ProjectRow = Database["public"]["Tables"]["projects"]["Row"];
@@ -67,7 +68,9 @@ export function useProjectMutations(profileId: string | undefined) {
   const reorder = useMutation({
     scope: { id: `projects-reorder:${profileId}` },
     mutationFn: (ordered: ProjectRow[]) =>
-      reorderRows(profileId, ordered, (args) => supabase.rpc("reorder_projects", args)),
+      reorderRows(profileId, ordered, (args) =>
+        pendingMigrationRpc(supabase)<void>("reorder_projects", args),
+      ),
     onError: () =>
       toast.error("Could not save order. The latest order will be reloaded; please retry."),
     onSettled: invalidate,

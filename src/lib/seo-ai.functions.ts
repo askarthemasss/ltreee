@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { pendingMigrationRpc } from "./pending-migration-rpc";
 
 const Input = z.object({
   display_name: z.string().max(60),
@@ -16,11 +17,12 @@ export type SeoSuggestion = { title: string; description: string };
 
 export const generateProfileSeo = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data: unknown) => Input.parse(data))
+  .validator((data: unknown) => Input.parse(data))
   .handler(async ({ data, context }) => {
     const { runSeoGeneration } = await import("./seo-admission.server");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { generateTextWithAI } = await import("./ai.server");
+    const rpc = pendingMigrationRpc(supabaseAdmin);
     const prompt = [
       `Name: ${data.display_name || "@" + data.username}`,
       `Username: ${data.username}`,
@@ -39,24 +41,20 @@ export const generateProfileSeo = createServerFn({ method: "POST" })
       process.env,
       {
         reserve: async (userId, limits) => {
-          const { data, error } = await supabaseAdmin
-            .rpc("reserve_seo_generation", {
-              p_user_id: userId,
-              p_user_limit: limits.userLimit,
-              p_global_limit: limits.globalLimit,
-              p_global_concurrent: limits.globalConcurrent,
-            })
-            .abortSignal(AbortSignal.timeout(5000));
+          const { data, error } = await rpc<unknown>("reserve_seo_generation", {
+            p_user_id: userId,
+            p_user_limit: limits.userLimit,
+            p_global_limit: limits.globalLimit,
+            p_global_concurrent: limits.globalConcurrent,
+          }).abortSignal(AbortSignal.timeout(5000));
           if (error) throw new Error("SEO admission unavailable");
           return data;
         },
         finish: async (id, userId) => {
-          const { data, error } = await supabaseAdmin
-            .rpc("finish_seo_generation", {
-              p_id: id,
-              p_user_id: userId,
-            })
-            .abortSignal(AbortSignal.timeout(5000));
+          const { data, error } = await rpc<boolean>("finish_seo_generation", {
+            p_id: id,
+            p_user_id: userId,
+          }).abortSignal(AbortSignal.timeout(5000));
           if (error || data !== true) throw new Error("SEO finalization unavailable");
         },
         generate: (prompt) =>
