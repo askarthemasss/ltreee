@@ -29,6 +29,17 @@ jobs:
         timeout-minutes: 4
         run: node tests/seo-dev-entrypoint.mjs
       - run: npm run build
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24.24.0'
+          cache: npm
+      - name: Build for existing Vercel Node runtime (no deployment)
+        env:
+          NITRO_PRESET: vercel
+        run: npm run build
+      - name: Smoke actual built Vercel runtime using synthetic fixtures
+        timeout-minutes: 3
+        run: node tests/seo-dev-entrypoint.mjs --built-vercel
   migrations:
     runs-on: ubuntu-latest
     timeout-minutes: 15

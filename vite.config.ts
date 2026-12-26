@@ -42,7 +42,11 @@ export default defineConfig(({ command }) => ({
       // Use src/server.ts as the SSR entry (the error-handling wrapper).
       server: { entry: "server" },
     }),
-    ...(command === "build" ? [nitro({ defaultPreset: "cloudflare-module" })] : []),
+    // Keep server initialization in one bundle. Nitro/Vite split the TanStack
+    // server entry and CSRF helper into cyclic chunks, causing HTTP 500 at runtime.
+    ...(command === "build"
+      ? [nitro({ defaultPreset: "cloudflare-module", inlineDynamicImports: true })]
+      : []),
     viteReact(),
   ],
   server: {
