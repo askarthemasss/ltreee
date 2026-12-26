@@ -1,6 +1,16 @@
 import { useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { Check, Copy, ExternalLink, Loader2, Lock, LockOpen, Pencil, Plus, Trash2 } from "lucide-react";
+import {
+  Check,
+  Copy,
+  ExternalLink,
+  Loader2,
+  Lock,
+  LockOpen,
+  Pencil,
+  Plus,
+  Trash2,
+} from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -56,9 +66,7 @@ function PrivatePage() {
     const all = (linksQuery.data ?? []).filter((l) => l.is_private);
     const q = query.trim().toLowerCase();
     if (!q) return all;
-    return all.filter(
-      (l) => l.title.toLowerCase().includes(q) || l.url.toLowerCase().includes(q),
-    );
+    return all.filter((l) => l.title.toLowerCase().includes(q) || l.url.toLowerCase().includes(q));
   }, [linksQuery.data, query]);
 
   async function copy(url: string, id: string) {
@@ -234,7 +242,9 @@ function PrivatePage() {
         open={formOpen}
         onOpenChange={setFormOpen}
         initial={
-          editing ? { title: editing.title, url: editing.url, platform: editing.platform } : undefined
+          editing
+            ? { title: editing.title, url: editing.url, platform: editing.platform }
+            : undefined
         }
         onSubmit={async (value) => {
           try {

@@ -1,7 +1,20 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowDown, ArrowUp, Eye, EyeOff, ExternalLink, Loader2, Pencil, Plus, Rocket, Trash2, Trophy, Users } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUp,
+  Eye,
+  EyeOff,
+  ExternalLink,
+  Loader2,
+  Pencil,
+  Plus,
+  Rocket,
+  Trash2,
+  Trophy,
+  Users,
+} from "lucide-react";
 import { toast } from "sonner";
 import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
 import { ProjectFormDialog } from "@/components/dashboard/ProjectFormDialog";
@@ -135,7 +148,6 @@ function ArenaEditorPage() {
           <p className="mt-1 text-2xl font-semibold">{statsQuery.data?.clicks ?? 0}</p>
         </div>
       </div>
-
 
       <section className="space-y-3" aria-label="Your projects">
         {projectsQuery.isLoading ? (

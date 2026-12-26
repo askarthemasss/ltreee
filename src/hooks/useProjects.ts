@@ -39,7 +39,9 @@ export function useProjectMutations(profileId: string | undefined) {
 
   const create = useMutation({
     mutationFn: async (input: ProjectInput & { display_order: number }) => {
-      const { error } = await supabase.from("projects").insert({ ...input, profile_id: profileId! });
+      const { error } = await supabase
+        .from("projects")
+        .insert({ ...input, profile_id: profileId! });
       if (error) throw error;
     },
     onSuccess: invalidate,
@@ -64,8 +66,10 @@ export function useProjectMutations(profileId: string | undefined) {
 
   const reorder = useMutation({
     scope: { id: `projects-reorder:${profileId}` },
-    mutationFn: (ordered: ProjectRow[]) => reorderRows(profileId, ordered, (args) => supabase.rpc("reorder_projects", args)),
-    onError: () => toast.error("Could not save order. The latest order will be reloaded; please retry."),
+    mutationFn: (ordered: ProjectRow[]) =>
+      reorderRows(profileId, ordered, (args) => supabase.rpc("reorder_projects", args)),
+    onError: () =>
+      toast.error("Could not save order. The latest order will be reloaded; please retry."),
     onSettled: invalidate,
   });
 

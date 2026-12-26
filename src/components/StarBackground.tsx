@@ -1,6 +1,13 @@
 import { useMemo } from "react";
 
-type Star = { top: number; left: number; size: number; delay: number; duration: number; opacity: number };
+type Star = {
+  top: number;
+  left: number;
+  size: number;
+  delay: number;
+  duration: number;
+  opacity: number;
+};
 
 function seeded(seed: number) {
   let s = seed;

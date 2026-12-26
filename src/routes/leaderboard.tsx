@@ -6,12 +6,7 @@ import { MarketingLayout } from "@/components/MarketingLayout";
 import { LeaderboardCard } from "@/components/leaderboard/LeaderboardCard";
 import { Button } from "@/components/ui/button";
 import { useSession } from "@/hooks/useSession";
-import {
-  useLeaderboard,
-  useLeaderboardViews,
-  useMyVotes,
-  useVote,
-} from "@/hooks/useLeaderboard";
+import { useLeaderboard, useLeaderboardViews, useMyVotes, useVote } from "@/hooks/useLeaderboard";
 import { PUBLIC_SITE_ORIGIN } from "@/lib/site-url";
 
 export const Route = createFileRoute("/leaderboard")({
@@ -52,7 +47,12 @@ export const Route = createFileRoute("/leaderboard")({
           "@type": "BreadcrumbList",
           itemListElement: [
             { "@type": "ListItem", position: 1, name: "Home", item: "https://ltreee.app/" },
-            { "@type": "ListItem", position: 2, name: "Leaderboard", item: "https://ltreee.app/leaderboard" },
+            {
+              "@type": "ListItem",
+              position: 2,
+              name: "Leaderboard",
+              item: "https://ltreee.app/leaderboard",
+            },
           ],
         }),
       },

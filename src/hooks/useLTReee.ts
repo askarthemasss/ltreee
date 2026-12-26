@@ -81,7 +81,12 @@ export function useUpdateProfile() {
         const errorMessage = usernameError(rest.username);
         if (errorMessage) throw new Error(errorMessage);
       }
-      const { data, error } = await supabase.from("profiles").update(rest).eq("id", id).select().single();
+      const { data, error } = await supabase
+        .from("profiles")
+        .update(rest)
+        .eq("id", id)
+        .select()
+        .single();
       if (error) throw error;
       return data;
     },
@@ -96,7 +101,13 @@ export function useLinkMutations(profileId: string | undefined) {
   const invalidate = () => qc.invalidateQueries({ queryKey: ["links", profileId] });
 
   const create = useMutation({
-    mutationFn: async (input: { title: string; url: string; platform: string; display_order: number; is_private?: boolean }) => {
+    mutationFn: async (input: {
+      title: string;
+      url: string;
+      platform: string;
+      display_order: number;
+      is_private?: boolean;
+    }) => {
       const { error } = await supabase.from("links").insert({ ...input, profile_id: profileId! });
       if (error) throw error;
     },
@@ -122,8 +133,10 @@ export function useLinkMutations(profileId: string | undefined) {
 
   const reorder = useMutation({
     scope: { id: `links-reorder:${profileId}` },
-    mutationFn: (ordered: LinkRow[]) => reorderRows(profileId, ordered, (args) => supabase.rpc("reorder_links", args)),
-    onError: () => toast.error("Could not save order. The latest order will be reloaded; please retry."),
+    mutationFn: (ordered: LinkRow[]) =>
+      reorderRows(profileId, ordered, (args) => supabase.rpc("reorder_links", args)),
+    onError: () =>
+      toast.error("Could not save order. The latest order will be reloaded; please retry."),
     onSettled: invalidate,
   });
 

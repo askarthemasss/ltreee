@@ -116,8 +116,8 @@ function FreeLinkInBioPage() {
         <h2 className="mt-10 font-display text-2xl font-semibold">Where people put their link</h2>
         <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
           Instagram and TikTok bios, X and LinkedIn profiles, YouTube descriptions, email
-          signatures, résumés, business cards, conference badges. One address, changed in one
-          place. See a real layout on the{" "}
+          signatures, résumés, business cards, conference badges. One address, changed in one place.
+          See a real layout on the{" "}
           <Link to="/examples" className="text-primary underline-offset-4 hover:underline">
             examples page
           </Link>

@@ -24,12 +24,14 @@ export const Route = createFileRoute("/_authenticated/embed")({
       { title: "Embed your links — LTReee" },
       {
         name: "description",
-        content: "Build an embeddable links widget and paste it into your own website or portfolio.",
+        content:
+          "Build an embeddable links widget and paste it into your own website or portfolio.",
       },
       { property: "og:title", content: "Embed your links — LTReee" },
       {
         property: "og:description",
-        content: "Build an embeddable links widget and paste it into your own website or portfolio.",
+        content:
+          "Build an embeddable links widget and paste it into your own website or portfolio.",
       },
       { name: "robots", content: "noindex" },
     ],
@@ -131,7 +133,8 @@ function EmbedBuilderPage() {
         <header>
           <h1 className="font-display text-2xl font-semibold">Embed your links</h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            Pick the links, the order, the shape and the size, then paste the code into your own website.
+            Pick the links, the order, the shape and the size, then paste the code into your own
+            website.
           </p>
         </header>
 
@@ -224,7 +227,10 @@ function EmbedBuilderPage() {
           </section>
 
           <div className="space-y-6">
-            <section className="rounded-2xl glass p-5 sm:p-6" aria-labelledby="embed-layout-heading">
+            <section
+              className="rounded-2xl glass p-5 sm:p-6"
+              aria-labelledby="embed-layout-heading"
+            >
               <h2 id="embed-layout-heading" className="text-base font-semibold">
                 Layout
               </h2>
@@ -242,7 +248,9 @@ function EmbedBuilderPage() {
                     }`}
                   >
                     <span className="block text-sm font-medium">{option.label}</span>
-                    <span className="mt-0.5 block text-xs text-muted-foreground">{option.hint}</span>
+                    <span className="mt-0.5 block text-xs text-muted-foreground">
+                      {option.hint}
+                    </span>
                   </button>
                 ))}
               </div>
@@ -338,7 +346,11 @@ function EmbedBuilderPage() {
                 }
               }}
             >
-              {copied ? <Check className="size-4" aria-hidden="true" /> : <Copy className="size-4" aria-hidden="true" />}
+              {copied ? (
+                <Check className="size-4" aria-hidden="true" />
+              ) : (
+                <Copy className="size-4" aria-hidden="true" />
+              )}
               {copied ? "Copied" : "Copy code"}
             </Button>
           </div>

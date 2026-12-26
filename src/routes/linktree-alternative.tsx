@@ -97,8 +97,12 @@ function AlternativePage() {
             <caption className="sr-only">LTReee link in bio features</caption>
             <thead>
               <tr className="border-b border-border text-xs uppercase tracking-wide text-muted-foreground">
-                <th scope="col" className="px-4 py-3 font-medium">Feature</th>
-                <th scope="col" className="px-4 py-3 font-medium">LTReee</th>
+                <th scope="col" className="px-4 py-3 font-medium">
+                  Feature
+                </th>
+                <th scope="col" className="px-4 py-3 font-medium">
+                  LTReee
+                </th>
               </tr>
             </thead>
             <tbody>

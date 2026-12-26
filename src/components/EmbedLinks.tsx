@@ -39,8 +39,7 @@ export function EmbedLinks({
   theme: EmbedTheme;
   onLinkClick?: (link: EmbedLink) => void;
 }) {
-  const surface =
-    theme === "transparent" ? "bg-transparent" : "bg-background";
+  const surface = theme === "transparent" ? "bg-transparent" : "bg-background";
 
   if (links.length === 0) {
     return (

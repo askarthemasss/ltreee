@@ -25,7 +25,8 @@ export function SeoGenerator({
   const [description, setDescription] = useState(profile.seo_description ?? "");
   const [loading, setLoading] = useState(false);
 
-  const dirty = title !== (profile.seo_title ?? "") || description !== (profile.seo_description ?? "");
+  const dirty =
+    title !== (profile.seo_title ?? "") || description !== (profile.seo_description ?? "");
 
   async function onGenerate() {
     setLoading(true);
@@ -91,32 +92,65 @@ export function SeoGenerator({
             onChange={(e) => setFocus(e.target.value)}
           />
         </div>
-        <Button type="button" variant="secondary" onClick={() => void onGenerate()} disabled={loading}>
-          {loading ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <Sparkles className="size-4" aria-hidden="true" />}
+        <Button
+          type="button"
+          variant="secondary"
+          onClick={() => void onGenerate()}
+          disabled={loading}
+        >
+          {loading ? (
+            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+          ) : (
+            <Sparkles className="size-4" aria-hidden="true" />
+          )}
           {loading ? "Writing…" : title ? "Regenerate with AI" : "Generate with AI"}
         </Button>
 
         <div className="space-y-2">
           <Label htmlFor="seo_title">Page title</Label>
-          <Input id="seo_title" value={title} maxLength={70} placeholder={`${details.display_name || profile.username} — LTReee`} onChange={(e) => setTitle(e.target.value)} />
+          <Input
+            id="seo_title"
+            value={title}
+            maxLength={70}
+            placeholder={`${details.display_name || profile.username} — LTReee`}
+            onChange={(e) => setTitle(e.target.value)}
+          />
           <p className="text-xs text-muted-foreground">{title.length}/70 · best under 60</p>
         </div>
         <div className="space-y-2">
           <Label htmlFor="seo_description">Meta description</Label>
-          <Textarea id="seo_description" value={description} maxLength={170} rows={3} placeholder="A short summary shown under your title in search results." onChange={(e) => setDescription(e.target.value)} />
+          <Textarea
+            id="seo_description"
+            value={description}
+            maxLength={170}
+            rows={3}
+            placeholder="A short summary shown under your title in search results."
+            onChange={(e) => setDescription(e.target.value)}
+          />
           <p className="text-xs text-muted-foreground">{description.length}/170 · best 140–155</p>
         </div>
 
         {(title || description) && (
-          <div className="rounded-xl border border-border/60 p-4" aria-label="Search result preview">
+          <div
+            className="rounded-xl border border-border/60 p-4"
+            aria-label="Search result preview"
+          >
             <p className="text-xs text-muted-foreground">ltreee.app › {profile.username}</p>
-            <p className="mt-1 truncate text-base font-medium text-primary">{title || `${details.display_name} — LTReee`}</p>
+            <p className="mt-1 truncate text-base font-medium text-primary">
+              {title || `${details.display_name} — LTReee`}
+            </p>
             <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{description}</p>
           </div>
         )}
 
-        <Button type="button" onClick={() => void onSave()} disabled={!dirty || updateProfile.isPending}>
-          {updateProfile.isPending ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : null}
+        <Button
+          type="button"
+          onClick={() => void onSave()}
+          disabled={!dirty || updateProfile.isPending}
+        >
+          {updateProfile.isPending ? (
+            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+          ) : null}
           Save search details
         </Button>
       </div>

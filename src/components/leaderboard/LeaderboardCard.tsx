@@ -44,10 +44,7 @@ export function LeaderboardCard({ entry, rank, myVote, isOwner, pending, onVote 
           />
         </Button>
         <span
-          className={cn(
-            "text-base font-semibold tabular-nums",
-            myVote !== 0 && "text-primary",
-          )}
+          className={cn("text-base font-semibold tabular-nums", myVote !== 0 && "text-primary")}
           aria-label={`Score ${entry.score}`}
         >
           {entry.score}
@@ -78,7 +75,11 @@ export function LeaderboardCard({ entry, rank, myVote, isOwner, pending, onVote 
             <h3 className="mt-0.5 truncate font-display text-lg font-semibold">{entry.title}</h3>
             <p className="mt-0.5 text-xs text-muted-foreground">
               by{" "}
-              <Link to="/$username" params={{ username: entry.username }} className="hover:text-foreground">
+              <Link
+                to="/$username"
+                params={{ username: entry.username }}
+                className="hover:text-foreground"
+              >
                 @{entry.username}
               </Link>
             </p>

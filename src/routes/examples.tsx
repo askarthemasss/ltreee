@@ -43,7 +43,12 @@ export const Route = createFileRoute("/examples")({
           "@type": "BreadcrumbList",
           itemListElement: [
             { "@type": "ListItem", position: 1, name: "Home", item: "https://ltreee.app/" },
-            { "@type": "ListItem", position: 2, name: "Examples", item: "https://ltreee.app/examples" },
+            {
+              "@type": "ListItem",
+              position: 2,
+              name: "Examples",
+              item: "https://ltreee.app/examples",
+            },
           ],
         }),
       },

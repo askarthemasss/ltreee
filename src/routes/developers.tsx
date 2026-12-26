@@ -81,9 +81,24 @@ export const Route = createFileRoute("/developers")({
               name: "How to showcase your projects on LTReee",
               description: "Create a developer portfolio page with your projects in a few minutes.",
               step: [
-                { "@type": "HowToStep", position: 1, name: "Create a profile", text: "Sign up free on LTReee and claim your username." },
-                { "@type": "HowToStep", position: 2, name: "Add projects", text: "Open the Arena tab and add each project with a title, description, live demo and repository link." },
-                { "@type": "HowToStep", position: 3, name: "Publish and share", text: "Publish your profile and share ltreee.app/yourname?view=arena everywhere." },
+                {
+                  "@type": "HowToStep",
+                  position: 1,
+                  name: "Create a profile",
+                  text: "Sign up free on LTReee and claim your username.",
+                },
+                {
+                  "@type": "HowToStep",
+                  position: 2,
+                  name: "Add projects",
+                  text: "Open the Arena tab and add each project with a title, description, live demo and repository link.",
+                },
+                {
+                  "@type": "HowToStep",
+                  position: 3,
+                  name: "Publish and share",
+                  text: "Publish your profile and share ltreee.app/yourname?view=arena everywhere.",
+                },
               ],
             },
           ],
@@ -277,7 +292,10 @@ function DevelopersPage() {
             what a link in bio page is
           </Link>{" "}
           and why LTReee works as a{" "}
-          <Link to="/linktree-alternative" className="text-primary underline-offset-4 hover:underline">
+          <Link
+            to="/linktree-alternative"
+            className="text-primary underline-offset-4 hover:underline"
+          >
             Linktree alternative
           </Link>
           .

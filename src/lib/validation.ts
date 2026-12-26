@@ -1,15 +1,48 @@
 const BLOCKED_PROTOCOLS = ["javascript:", "data:", "file:", "vbscript:", "blob:"];
 
 export const RESERVED_USERNAMES = [
-  "login","signup","dashboard","settings","api","admin","auth","about","pricing",
-  "terms","privacy","help","support","explore","new","me","root","static","assets",
-  "public","robots","sitemap","embed",
-  "arena","leaderboard","developers","examples","reset-password","private","analytics",
-  "free-link-in-bio","instagram-bio-link","link-in-bio","linktree-alternative",
+  "login",
+  "signup",
+  "dashboard",
+  "settings",
+  "api",
+  "admin",
+  "auth",
+  "about",
+  "pricing",
+  "terms",
+  "privacy",
+  "help",
+  "support",
+  "explore",
+  "new",
+  "me",
+  "root",
+  "static",
+  "assets",
+  "public",
+  "robots",
+  "sitemap",
+  "embed",
+  "arena",
+  "leaderboard",
+  "developers",
+  "examples",
+  "reset-password",
+  "private",
+  "analytics",
+  "free-link-in-bio",
+  "instagram-bio-link",
+  "link-in-bio",
+  "linktree-alternative",
 ];
 
 export function normalizeUsername(value: string): string {
-  return value.toLowerCase().trim().replace(/\s+/g, "-").replace(/[^a-z0-9_-]/g, "");
+  return value
+    .toLowerCase()
+    .trim()
+    .replace(/\s+/g, "-")
+    .replace(/[^a-z0-9_-]/g, "");
 }
 
 export function usernameError(value: string): string | null {
@@ -41,7 +74,10 @@ export function normalizeUrl(raw: string): string | null {
 export function prettyUrl(url: string): string {
   try {
     const u = new URL(url);
-    return (u.hostname.replace(/^www\./, "") + (u.pathname === "/" ? "" : u.pathname)).replace(/\/$/, "");
+    return (u.hostname.replace(/^www\./, "") + (u.pathname === "/" ? "" : u.pathname)).replace(
+      /\/$/,
+      "",
+    );
   } catch {
     return url;
   }

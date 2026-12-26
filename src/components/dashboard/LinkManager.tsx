@@ -1,5 +1,15 @@
 import { useState } from "react";
-import { ArrowDown, ArrowUp, Check, Copy, GripVertical, Lock, Pencil, Plus, Trash2 } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUp,
+  Check,
+  Copy,
+  GripVertical,
+  Lock,
+  Pencil,
+  Plus,
+  Trash2,
+} from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
@@ -18,7 +28,6 @@ import { LinkFormDialog, type LinkFormValue } from "./LinkFormDialog";
 import { platformIcon } from "@/lib/platforms";
 import { prettyUrl } from "@/lib/validation";
 import type { LinkRow } from "@/hooks/useLTReee";
-
 
 export function LinkManager({
   links,
@@ -162,7 +171,10 @@ export function LinkManager({
                 } ${link.is_active ? "" : "opacity-60"}`}
               >
                 <div className="flex w-full min-w-0 items-center gap-3 sm:w-auto sm:flex-1">
-                  <GripVertical className="hidden size-4 shrink-0 cursor-grab text-muted-foreground sm:block" aria-hidden="true" />
+                  <GripVertical
+                    className="hidden size-4 shrink-0 cursor-grab text-muted-foreground sm:block"
+                    aria-hidden="true"
+                  />
                   <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-secondary/70 text-primary">
                     <Icon className="size-4" aria-hidden="true" />
                   </span>
@@ -172,7 +184,6 @@ export function LinkManager({
                   </div>
                 </div>
                 <div className="flex w-full shrink-0 items-center justify-end gap-0.5 sm:w-auto">
-
                   <Button
                     size="icon"
                     variant="ghost"
@@ -249,7 +260,9 @@ export function LinkManager({
         open={formOpen}
         onOpenChange={setFormOpen}
         initial={
-          editing ? { title: editing.title, url: editing.url, platform: editing.platform } : undefined
+          editing
+            ? { title: editing.title, url: editing.url, platform: editing.platform }
+            : undefined
         }
         onSubmit={async (value) => {
           try {

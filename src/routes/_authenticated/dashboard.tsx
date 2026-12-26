@@ -94,8 +94,14 @@ function Onboarding() {
             onChange={(e) => setDisplayName(e.target.value)}
           />
         </div>
-        <Button type="submit" className="w-full" disabled={status !== "available" || createProfile.isPending}>
-          {createProfile.isPending ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : null}
+        <Button
+          type="submit"
+          className="w-full"
+          disabled={status !== "available" || createProfile.isPending}
+        >
+          {createProfile.isPending ? (
+            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+          ) : null}
           Create my LTReee
         </Button>
       </form>
@@ -192,7 +198,9 @@ function Editor({ profile }: { profile: NonNullable<ReturnType<typeof useProfile
         <section className="flex flex-col gap-4 rounded-2xl glass p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
           <div className="min-w-0">
             <h1 className="font-display text-lg font-semibold">Your page</h1>
-            <p className="mt-1 truncate text-sm text-muted-foreground">{profileUrlDisplay(profile.username)}</p>
+            <p className="mt-1 truncate text-sm text-muted-foreground">
+              {profileUrlDisplay(profile.username)}
+            </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Button
@@ -203,7 +211,11 @@ function Editor({ profile }: { profile: NonNullable<ReturnType<typeof useProfile
                 setCopied(true);
               }}
             >
-              {copied ? <Check className="size-4" aria-hidden="true" /> : <Copy className="size-4" aria-hidden="true" />}
+              {copied ? (
+                <Check className="size-4" aria-hidden="true" />
+              ) : (
+                <Copy className="size-4" aria-hidden="true" />
+              )}
               {copied ? "Copied" : "Copy link"}
             </Button>
             <Button variant="ghost" size="sm" asChild>
@@ -228,19 +240,34 @@ function Editor({ profile }: { profile: NonNullable<ReturnType<typeof useProfile
         {reservedCurrent && (
           <section className="rounded-2xl glass p-5">
             <h2 className="font-semibold">Choose a new public username</h2>
-            <p className="mt-2 text-sm text-muted-foreground">Your current username conflicts with an application route. Your data is unchanged; choose a new public address when ready.</p>
-            <form className="mt-4 space-y-4" onSubmit={async (event) => {
-              event.preventDefault();
-              if (replacementStatus !== "available" || usernameError(replacement)) return;
-              try {
-                await updateProfile.mutateAsync({ id: profile.id, username: replacement });
-                toast.success("Public username updated");
-              } catch {
-                toast.error("Could not change the username. Check availability and try again.");
-              }
-            }}>
-              <UsernameInput value={replacement} onChange={setReplacement} onStatusChange={setReplacementStatus} />
-              <Button type="submit" disabled={replacementStatus !== "available" || updateProfile.isPending}>Change username</Button>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Your current username conflicts with an application route. Your data is unchanged;
+              choose a new public address when ready.
+            </p>
+            <form
+              className="mt-4 space-y-4"
+              onSubmit={async (event) => {
+                event.preventDefault();
+                if (replacementStatus !== "available" || usernameError(replacement)) return;
+                try {
+                  await updateProfile.mutateAsync({ id: profile.id, username: replacement });
+                  toast.success("Public username updated");
+                } catch {
+                  toast.error("Could not change the username. Check availability and try again.");
+                }
+              }}
+            >
+              <UsernameInput
+                value={replacement}
+                onChange={setReplacement}
+                onStatusChange={setReplacementStatus}
+              />
+              <Button
+                type="submit"
+                disabled={replacementStatus !== "available" || updateProfile.isPending}
+              >
+                Change username
+              </Button>
             </form>
           </section>
         )}
@@ -321,10 +348,7 @@ function AccountSettings({ profile }: { profile: Profile }) {
   }
 
   return (
-    <section
-      className="space-y-5 rounded-2xl glass p-5 sm:p-6"
-      aria-labelledby="account-heading"
-    >
+    <section className="space-y-5 rounded-2xl glass p-5 sm:p-6" aria-labelledby="account-heading">
       <div className="border-b border-border pb-4">
         <h2 id="account-heading" className="font-display text-lg font-semibold">
           Account & settings
@@ -346,7 +370,9 @@ function AccountSettings({ profile }: { profile: Profile }) {
           onClick={() => void saveUsername()}
           disabled={!changed || status !== "available" || updateProfile.isPending}
         >
-          {updateProfile.isPending ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : null}
+          {updateProfile.isPending ? (
+            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+          ) : null}
           Save username
         </Button>
       </div>

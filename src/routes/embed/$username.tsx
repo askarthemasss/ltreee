@@ -2,11 +2,7 @@ import { useEffect } from "react";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { getPublicProfile } from "@/lib/public-profile.functions";
 import { getEmbedToken } from "@/lib/embed-token.functions";
-import {
-  EmbedLinks,
-  type EmbedLayout,
-  type EmbedTheme,
-} from "@/components/EmbedLinks";
+import { EmbedLinks, type EmbedLayout, type EmbedTheme } from "@/components/EmbedLinks";
 import { normalizeUrl } from "@/lib/validation";
 
 type EmbedSearch = { layout: EmbedLayout; theme: EmbedTheme; links?: string };
@@ -51,7 +47,10 @@ function EmbedPage() {
   const { profile, token } = Route.useLoaderData();
   const { layout, theme, links: selected } = Route.useSearch();
 
-  const chosen = (selected ?? "").split(",").map((s) => s.trim()).filter(Boolean);
+  const chosen = (selected ?? "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
   const available = (profile.links ?? []).filter((link) => Boolean(normalizeUrl(link.url)));
   const links = chosen.length
     ? (chosen
