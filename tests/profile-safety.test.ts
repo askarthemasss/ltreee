@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { RESERVED_USERNAMES, usernameError } from "../src/lib/validation.ts";
 import { loadPublicProfile, type PublicProfile } from "../src/lib/public-profile-data.ts";
-import { reorderRows, type ReorderArgs } from "../src/lib/reorder.ts";
+import { mergePublicLinkOrder, reorderRows, type ReorderArgs } from "../src/lib/reorder.ts";
 
 test("all static first-level routes reserve valid username segments and SQL inventory matches", () => {
   const routes = readFileSync("src/routeTree.gen.ts", "utf8");
@@ -104,4 +104,22 @@ test("both reorder callers submit a complete desired order plus original determi
     reorderRows(undefined, ordered, async () => ({ error: null })),
     /Profile required/,
   );
+});
+
+test("public reorder includes hidden private rows without changing their slots", async () => {
+  const a = { id: "a", display_order: 0, is_private: false };
+  const hidden = { id: "private", display_order: 1, is_private: true };
+  const b = { id: "b", display_order: 2, is_private: false };
+  const all = [a, hidden, b];
+  const merged = mergePublicLinkOrder(all, [b, a]);
+  assert.deepEqual(
+    merged.map((row) => row.id),
+    ["b", "private", "a"],
+  );
+  await reorderRows("profile", merged, async (args) => {
+    assert.deepEqual(args.p_expected_ids, ["a", "private", "b"]);
+    assert.deepEqual(args.p_ordered_ids, ["b", "private", "a"]);
+    return { error: null };
+  });
+  assert.throws(() => mergePublicLinkOrder(all, [b, b]), /Order changed|order changed/);
 });
