@@ -1,6 +1,8 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { usernameError } from "@/lib/validation";
+import { toast } from "sonner";
+import { reorderRows } from "@/lib/reorder";
 import type { Database } from "@/integrations/supabase/types";
 
 export type Profile = Database["public"]["Tables"]["profiles"]["Row"];
@@ -41,7 +43,8 @@ export function useLinks(profileId: string | undefined) {
         .from("links")
         .select("*")
         .eq("profile_id", profileId!)
-        .order("display_order", { ascending: true });
+        .order("display_order", { ascending: true })
+        .order("id", { ascending: true });
       if (error) throw error;
       return data ?? [];
     },
@@ -118,22 +121,9 @@ export function useLinkMutations(profileId: string | undefined) {
   });
 
   const reorder = useMutation({
-    mutationFn: async (ordered: LinkRow[]) => {
-      await Promise.all(
-        ordered.map((link, index) =>
-          supabase.from("links").update({ display_order: index }).eq("id", link.id),
-        ),
-      );
-    },
-    onMutate: async (ordered) => {
-      await qc.cancelQueries({ queryKey: ["links", profileId] });
-      const previous = qc.getQueryData<LinkRow[]>(["links", profileId]);
-      qc.setQueryData<LinkRow[]>(["links", profileId], ordered.map((l, i) => ({ ...l, display_order: i })));
-      return { previous };
-    },
-    onError: (_e, _v, ctx) => {
-      if (ctx?.previous) qc.setQueryData(["links", profileId], ctx.previous);
-    },
+    scope: { id: `links-reorder:${profileId}` },
+    mutationFn: (ordered: LinkRow[]) => reorderRows(profileId, ordered, (args) => supabase.rpc("reorder_links", args)),
+    onError: () => toast.error("Could not save order. The latest order will be reloaded; please retry."),
     onSettled: invalidate,
   });
 
