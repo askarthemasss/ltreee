@@ -29,6 +29,7 @@ export function LinkManager({
   onUpdate,
   onDelete,
   onReorder,
+  reorderPending,
 }: {
   links: LinkRow[];
   loading: boolean;
@@ -38,6 +39,7 @@ export function LinkManager({
   onUpdate: (id: string, value: Partial<LinkRow>) => Promise<void>;
   onDelete: (id: string) => Promise<void>;
   onReorder: (ordered: LinkRow[]) => void;
+  reorderPending: boolean;
 }) {
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<LinkRow | null>(null);
@@ -47,7 +49,7 @@ export function LinkManager({
   const [copiedProfile, setCopiedProfile] = useState(false);
 
   function move(from: number, to: number) {
-    if (to < 0 || to >= links.length) return;
+    if (reorderPending || to < 0 || to >= links.length) return;
     const next = [...links];
     const [item] = next.splice(from, 1);
     if (!item) return;
@@ -146,7 +148,7 @@ export function LinkManager({
             return (
               <li
                 key={link.id}
-                draggable
+                draggable={!reorderPending}
                 onDragStart={() => setDragIndex(index)}
                 onDragOver={(e) => e.preventDefault()}
                 onDrop={(e) => {
@@ -175,7 +177,7 @@ export function LinkManager({
                     size="icon"
                     variant="ghost"
                     aria-label={`Move ${link.title} up`}
-                    disabled={index === 0}
+                    disabled={reorderPending || index === 0}
                     onClick={() => move(index, index - 1)}
                   >
                     <ArrowUp className="size-4" aria-hidden="true" />
@@ -184,7 +186,7 @@ export function LinkManager({
                     size="icon"
                     variant="ghost"
                     aria-label={`Move ${link.title} down`}
-                    disabled={index === links.length - 1}
+                    disabled={reorderPending || index === links.length - 1}
                     onClick={() => move(index, index + 1)}
                   >
                     <ArrowDown className="size-4" aria-hidden="true" />
