@@ -4,6 +4,10 @@
 
 LTReee is a link-in-bio platform for people who build things. Every account gets a fast, shareable profile with links, contact details, and an optional **Developer's Arena** for showcasing projects — live demos, repositories, tags, and per-project analytics.
 
+- Primary: [ltreee.app](https://ltreee.app) (existing Lovable Cloud deployment).
+- Current Lovable address: [ltreee.lovable.app](https://ltreee.lovable.app).
+- Secondary existing Vercel alias: [link-orbit-hub.vercel.app](https://link-orbit-hub.vercel.app) (runtime repair merged; deployment pending free quota).
+
 ## Features
 
 - **Public profile** at `/:username` with links, bio, avatar, location, website, and contact details.
@@ -87,7 +91,7 @@ npx drizzle-kit migrate --config=drizzle.config.ts
 
 Drizzle records migrations in its journal instead of blindly replaying SQL files. **Existing installations that previously ran raw SQL files may not have a Drizzle journal.** Do not rerun them or invent a baseline; inspect the schema and recorded migrations, back up the intended database and reconcile the existing migration history with the operator before applying pending changes. Stop on any migration error. No production migration is implied by this setup.
 
-The reserved-username migration rejects new assignments and changed names that conflict with fixed routes. Existing colliding users are not renamed or blocked from editing unrelated fields; the dashboard offers an explicit rename. Before a separately approved rollout, an authorized operator can privately inventory colliding rows using the shared reserved list, contact affected owners and let them choose an available name. The reorder migration introduces authenticated owner-scoped RPCs that must be available before the new reorder UI is used. The SEO admission migration `20261226090000_seo_generation_budget.sql` adds a protected quota table and service-role-only admission/finalization RPCs; apply it before enabling the new SEO server function. Review and apply all missing approved Supabase migrations in order before publishing compatible code; these have not been applied to production by code-only verification. Track rollout separately in [#12](https://github.com/askarthemasss/ltreee/issues/12).
+The reserved-username migration rejects new assignments and changed names that conflict with fixed routes. Existing colliding users are not renamed or blocked from editing unrelated fields; the dashboard offers an explicit rename. Before a separately approved rollout, an authorized operator can privately inventory colliding rows using the shared reserved list, contact affected owners and let them choose an available name. The reorder migration introduces authenticated owner-scoped RPCs that must be available before the new reorder UI is used. The SEO admission migration `20261226090000_seo_generation_budget.sql` adds a protected quota table and service-role-only admission/finalization RPCs; apply it before enabling the new SEO server function. Review and apply all missing approved Supabase migrations in order before publishing compatible code; these have not been applied to production by code-only verification. The owner deferred hosted rollout and closed [#12](https://github.com/askarthemasss/ltreee/issues/12) as not planned; preserve its evidence if this work is reopened.
 
 Then:
 
@@ -162,7 +166,9 @@ Server-only modules use the `.server.ts` suffix or are imported dynamically insi
 
 `npm run build` produces a Nitro server bundle in `.output/` targeting Cloudflare Workers by default for local builds, but this is only a build preset. The existing Vercel Git integration selects the Nitro Vercel preset automatically; its production build log confirms Node 24 and web entry format. No hosting migration or account setting change is needed.
 
-On 2026-12-26 the existing [Vercel alias](https://link-orbit-hub.vercel.app) pointed to READY deployment of main `5dc7776ab59c0f7ee3c64a19eb73b63500f5bb58`, but public GETs returned HTTP 500. Scoped runtime logs confirmed `createCsrfMiddleware is not a function`. Nitro's server chunk split introduced a cyclic initialization dependency in TanStack Start; the build now bundles the server in one file while preserving CSRF middleware and client asset splitting.
+On 2026-12-26 the signed-in Lovable Domains panel confirmed `ltreee.app` as the active primary domain, with `www.ltreee.app` and `ltreee.lovable.app` associated. A read-only GET of `/leaderboard` and the `www` root succeeded; the editor has unpublished GitHub changes, so this does not verify that the live site serves current main. Keep the existing Lovable deployment; do not switch hosting.
+
+The existing secondary [Vercel alias](https://link-orbit-hub.vercel.app) pointed to READY deployment of main `5dc7776ab59c0f7ee3c64a19eb73b63500f5bb58`, but public GETs returned HTTP 500. Scoped runtime logs confirmed `createCsrfMiddleware is not a function`. Nitro's server chunk split introduced a cyclic initialization dependency in TanStack Start; the build now bundles the server in one file while preserving CSRF middleware and client asset splitting.
 
 Validate the actual existing host's artifact without any real credentials or deployment:
 
@@ -171,7 +177,9 @@ NITRO_PRESET=vercel npm run build
 node tests/seo-dev-entrypoint.mjs --built-vercel
 ```
 
-The fixture invokes the generated Vercel web handler under Node 24, checks root/developers/leaderboard 200, a synthetic missing profile 404, invalid public analytics 400, cross-site/missing-origin CSRF 403, and actual SEO server-function auth/quota/failure/success/finalization using intercepted synthetic Supabase and provider responses. No live network calls are allowed. The hosting health and deployed revision must still be rechecked; exact hosted database migration history, backups, permissions and data are unverified, so [#12](https://github.com/askarthemasss/ltreee/issues/12) remains open. Do not apply migrations to a different Supabase project; verify the intended target first.
+The fixture invokes the generated Vercel web handler under Node 24, checks root/developers/leaderboard 200, a synthetic missing profile 404, invalid public analytics 400, cross-site/missing-origin CSRF 403, and actual SEO server-function auth/quota/failure/success/finalization using intercepted synthetic Supabase and provider responses. No live network calls are allowed. The runtime fix merged in [PR #24](https://github.com/askarthemasss/ltreee/pull/24), with [main CI passing](https://github.com/askarthemasss/ltreee/actions/runs/51939651085); the Vercel automatic deployment is free-quota rate-limited, so the repaired runtime is not verified live there.
+
+Read-only preflight of the intended Lovable Cloud database confirmed baseline schema compatibility, existing Drizzle artifacts/journal, zero reserved-username collisions, and backup/restore availability. The Supabase journal contains 17 prior versions ending `20260914011724`; all three reviewed pending timestamped migrations and their objects remain absent. Lovable's supported migration runner copies existing SQL into a **new Drizzle migration** rather than preserving the original Supabase version in its migration journal. Do not use untracked DDL, fabricate journal records, or create duplicate migrations. [Release gate #12](https://github.com/askarthemasss/ltreee/issues/12) was closed as **not planned/deferred** at the owner's request, not as successful hosted rollout. If rollout is requested again, first obtain a supported tracked application of those exact reviewed files, then publish to the existing Lovable host and safely validate. No hosted migration or publish was performed.
 
 ## Before opening a pull request
 
