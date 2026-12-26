@@ -1,0 +1,30 @@
+name: Feature request
+description: Suggest an improvement with a clear outcome.
+title: "[Request]: "
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed outcome and acceptance criteria
+    validations:
+      required: true
+  - type: textarea
+    id: rollout
+    attributes:
+      label: Dependencies, security, cost or release considerations (if any)
+      description: Do not include secrets; indicate if separate authorization is needed.
+    validations:
+      required: false
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I checked for duplicates and removed sensitive information.
+          required: true
