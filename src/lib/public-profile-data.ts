@@ -54,7 +54,9 @@ async function read<T>(stage: string, query: () => PromiseLike<QueryResult<T>>):
   }
 }
 
-export async function loadPublicProfile(queries: PublicProfileQueries): Promise<PublicProfile | null> {
+export async function loadPublicProfile(
+  queries: PublicProfileQueries,
+): Promise<PublicProfile | null> {
   const profile = await read("profile", queries.profile);
   if (!profile) return null;
   const [links, projects] = await Promise.all([
