@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { Check, Copy, ExternalLink, Loader2 } from "lucide-react";
 import { normalizeUrl, usernameError } from "@/lib/validation";
+import { mergePublicLinkOrder } from "@/lib/reorder";
 import { profileUrl, profileUrlDisplay } from "@/lib/site-url";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -115,8 +116,6 @@ function Editor({ profile }: { profile: NonNullable<ReturnType<typeof useProfile
   const links = useLinkMutations(profile.id);
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved">("idle");
   const [copied, setCopied] = useState(false);
-  const [replacement, setReplacement] = useState("");
-  const [replacementStatus, setReplacementStatus] = useState<UsernameStatus>("idle");
   const reservedCurrent = usernameError(profile.username) === "That username is reserved";
 
   const [draft, setDraft] = useState<ProfileDraft>({
@@ -244,31 +243,9 @@ function Editor({ profile }: { profile: NonNullable<ReturnType<typeof useProfile
               Your current username conflicts with an application route. Your data is unchanged;
               choose a new public address when ready.
             </p>
-            <form
-              className="mt-4 space-y-4"
-              onSubmit={async (event) => {
-                event.preventDefault();
-                if (replacementStatus !== "available" || usernameError(replacement)) return;
-                try {
-                  await updateProfile.mutateAsync({ id: profile.id, username: replacement });
-                  toast.success("Public username updated");
-                } catch {
-                  toast.error("Could not change the username. Check availability and try again.");
-                }
-              }}
-            >
-              <UsernameInput
-                value={replacement}
-                onChange={setReplacement}
-                onStatusChange={setReplacementStatus}
-              />
-              <Button
-                type="submit"
-                disabled={replacementStatus !== "available" || updateProfile.isPending}
-              >
-                Change username
-              </Button>
-            </form>
+            <a href="#account-heading" className="mt-4 inline-block text-sm text-primary underline">
+              Change your username in Account &amp; settings
+            </a>
           </section>
         )}
         <ProfileEditor
@@ -297,7 +274,14 @@ function Editor({ profile }: { profile: NonNullable<ReturnType<typeof useProfile
             await links.remove.mutateAsync(id);
           }}
           reorderPending={links.reorder.isPending}
-          onReorder={(ordered: LinkRow[]) => links.reorder.mutate(ordered)}
+          onReorder={(ordered: LinkRow[]) => {
+            try {
+              links.reorder.mutate(mergePublicLinkOrder(linksQuery.data ?? [], ordered));
+            } catch {
+              toast.error("Link order changed. Reloading; please retry.");
+              void linksQuery.refetch();
+            }
+          }}
         />
 
         <SeoGenerator
