@@ -22,3 +22,24 @@ export async function reorderRows(
   });
   if (error) throw new Error("Could not save order. Reload and try again.");
 }
+
+/** Public-link manager hides private rows. Preserve their slots while sending
+ * a complete owner-scoped permutation to the transactional reorder RPC. */
+export function mergePublicLinkOrder<T extends OrderedRow & { is_private: boolean }>(
+  all: T[],
+  publicOrder: T[],
+): T[] {
+  const originals = all.filter((row) => !row.is_private);
+  const byId = new Map(originals.map((row) => [row.id, row]));
+  if (
+    publicOrder.length !== originals.length ||
+    new Set(publicOrder.map((row) => row.id)).size !== originals.length ||
+    publicOrder.some(
+      (row) => !byId.has(row.id) || byId.get(row.id)?.display_order !== row.display_order,
+    )
+  ) {
+    throw new Error("Link order changed. Reload and retry.");
+  }
+  let index = 0;
+  return all.map((row) => (row.is_private ? row : byId.get(publicOrder[index++]!.id)!));
+}
