@@ -2,18 +2,14 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
-const RESERVED = [
-  "login","signup","dashboard","settings","api","admin","auth","about","pricing",
-  "terms","privacy","help","support","explore","new","me","root","static","assets",
-  "public","robots","sitemap",
-];
+import { usernameError } from "./validation";
 
 export const checkUsernameAvailability = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data: unknown) => z.object({ username: z.string().max(64) }).parse(data))
   .handler(async ({ data, context }) => {
     const username = data.username.toLowerCase().trim();
-    if (!/^[a-z0-9_-]{3,30}$/.test(username) || RESERVED.includes(username)) {
+    if (usernameError(username)) {
       return { available: false };
     }
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
