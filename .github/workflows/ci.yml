@@ -25,6 +25,9 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test
+      - name: Test actual SEO server function using loopback and intercepted providers
+        timeout-minutes: 4
+        run: node tests/seo-dev-entrypoint.mjs
       - run: npm run build
   migrations:
     runs-on: ubuntu-latest
@@ -54,3 +57,13 @@ jobs:
           PGUSER: postgres
           PGPASSWORD: fixture-local-only
         run: psql -X -v ON_ERROR_STOP=1 -f tests/migrations.sql
+      - name: Test SEO quota privileges, limits and concurrent admission
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: '55432'
+          PGDATABASE: ltreee_migration_test
+          PGUSER: postgres
+          PGPASSWORD: fixture-local-only
+        run: |
+          psql -X -v ON_ERROR_STOP=1 -f tests/seo-quota.sql
+          bash tests/seo-quota-concurrency.sh

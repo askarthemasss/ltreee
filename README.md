@@ -63,6 +63,12 @@ A clean checkout contains only `.env.example`. Copy it to `.env.local` and fill 
 | `OPENAI_MODEL`                  | No              | Server only     | Defaults to `gpt-4o-mini`                                                               |
 | `DATABASE_URL`                  | Migrations      | Local only      | Postgres connection string for Drizzle tooling                                          |
 
+### AI SEO admission
+
+AI-assisted SEO requires a verified authenticated, non-anonymous account and server-only `OPENAI_API_KEY` plus the service-role Supabase client. The database atomically admits at most 5 attempts per user per UTC day and 50 per app per UTC day, with 1 concurrent active reservation per user and 2 app-wide by default. Configure server-only `SEO_DAILY_USER_LIMIT` (1–20), `SEO_DAILY_GLOBAL_LIMIT` (1–200), and `SEO_GLOBAL_CONCURRENCY` (1–4); unset/empty selects defaults, invalid values deny generation. Keep these settings consistent across workers. Missing migration or RPC failure fails closed before any paid request. Quota denials indicate when to retry.
+
+Each admitted request counts even if the provider fails or disconnects. Successful provider calls release their lease; ambiguous failures expire after 90 seconds. The SDK requests at most 256 output tokens, a 20-second abort deadline and zero automatic retries; the upstream may not honor cancellation or caps, so this is not a currency-denominated spending cap. Set provider-side billing limits separately. Only a fixed diagnostic category is logged, never raw provider response, prompt or key. Quota rows store only random reservation ID, account ID and timestamps; rows older than the previous UTC day are cleaned on subsequent admission once their lease expires.
+
 ### Database
 
 The repository currently has two migration sets. Apply **both**, in this order:
@@ -81,7 +87,7 @@ npx drizzle-kit migrate --config=drizzle.config.ts
 
 Drizzle records migrations in its journal instead of blindly replaying SQL files. **Existing installations that previously ran raw SQL files may not have a Drizzle journal.** Do not rerun them or invent a baseline; inspect the schema and recorded migrations, back up the intended database and reconcile the existing migration history with the operator before applying pending changes. Stop on any migration error. No production migration is implied by this setup.
 
-The reserved-username migration rejects new assignments and changed names that conflict with fixed routes. Existing colliding users are not renamed or blocked from editing unrelated fields; the dashboard offers an explicit rename. Before a separately approved rollout, an authorized operator can privately inventory colliding rows using the shared reserved list, contact affected owners and let them choose an available name. The reorder migration introduces authenticated owner-scoped RPCs that must be available before the new reorder UI is used. Apply both pending Supabase migrations first; they have not been applied to a production database by code-only verification.
+The reserved-username migration rejects new assignments and changed names that conflict with fixed routes. Existing colliding users are not renamed or blocked from editing unrelated fields; the dashboard offers an explicit rename. Before a separately approved rollout, an authorized operator can privately inventory colliding rows using the shared reserved list, contact affected owners and let them choose an available name. The reorder migration introduces authenticated owner-scoped RPCs that must be available before the new reorder UI is used. The SEO admission migration `20261226090000_seo_generation_budget.sql` adds a protected quota table and service-role-only admission/finalization RPCs; apply it before enabling the new SEO server function. Review and apply all missing approved Supabase migrations in order before publishing compatible code; these have not been applied to production by code-only verification. Track rollout separately in [#12](https://github.com/askarthemasss/ltreee/issues/12).
 
 Then:
 
@@ -154,7 +160,7 @@ Server-only modules use the `.server.ts` suffix or are imported dynamically insi
 
 ## Deployment
 
-`npm run build` produces a Nitro server bundle in `.output/` targeting Cloudflare Workers by default. Deploy that output with Wrangler or your hosting provider's Nitro integration, and set the server-side environment variables (`SUPABASE_SERVICE_ROLE_KEY`, `EMBED_TRACK_SECRET`, and the AI variables) in the hosting dashboard.
+`npm run build` produces a Nitro server bundle in `.output/` targeting Cloudflare Workers by default; this is the intended build preset, not evidence of a healthy deployed Cloudflare instance. On 2026-12-26, the existing Vercel alias [link-orbit-hub.vercel.app](https://link-orbit-hub.vercel.app) pointed to an older READY deployment and returned HTTP 500; current hosted revision and migration readiness are unverified. A local direct Node invocation of the built Nitro Worker returned HTTP 500 (`createCsrfMiddleware is not a function`) before and after the SEO fix; the transformed Vite development server-function regression passes, but production runtime smoke remains a separate rollout blocker. No hosting switch or deployment was performed. See release gate [#12](https://github.com/askarthemasss/ltreee/issues/12). Deploy that output with Wrangler or your hosting provider's Nitro integration, and set the server-side environment variables (`SUPABASE_SERVICE_ROLE_KEY`, `EMBED_TRACK_SECRET`, and the AI variables) in the hosting dashboard.
 
 ## Before opening a pull request
 
@@ -165,7 +171,7 @@ npm test
 npm run build
 ```
 
-The [no-deployment CI workflow](.github/workflows/ci.yml) runs all the checks above and exercises both new migrations against an empty, disposable PostgreSQL 16 service with synthetic identities and RLS policies: legacy reserved-name preservation and explicit rename, reserved insert/update rejection, atomic rollback, owner and anonymous isolation, invalid/stale ordering, and link/project reorder success. These fixtures do not use live Supabase or apply migrations to any deployed database.
+The [Verify LTReee (no deployment)](.github/workflows/ci.yml) workflow runs on pull requests and pushes to `main`. The `application` job runs locked install, typecheck, lint, offline tests, actual SEO server-function request through a temporary loopback Vite server with synthetic auth/RPC/provider responses, and build; the `migrations` job exercises migrations against an empty, disposable PostgreSQL 16 service using synthetic identities and RLS policies: legacy reserved-name preservation and explicit rename, reserved insert/update rejection, atomic rollback, owner and anonymous isolation, invalid/stale ordering, and link/project reorder success, plus SEO quota privileges, daily limits, expiry and concurrent reservations in separate PostgreSQL sessions. These fixtures do not use live Supabase or apply migrations to any deployed database.
 
 Before a separately approved deployment, verify sign-in, reserved username rejection, explicit rename for an affected test profile, link/project ordering and retry after a simulated failure, published/unpublished pages and outage retry, privacy toggles, share metadata, and media-cache behavior in the isolated instance. Do not use paid AI calls for routine smoke tests.
 

@@ -18,6 +18,9 @@ export async function generateTextWithAI(opts: { system: string; prompt: string 
     model: provider.chat(process.env["OPENAI_MODEL"] ?? "gpt-4o-mini"),
     system: opts.system,
     prompt: opts.prompt,
+    maxOutputTokens: 256,
+    maxRetries: 0,
+    abortSignal: AbortSignal.timeout(20_000),
   });
 
   return text;
