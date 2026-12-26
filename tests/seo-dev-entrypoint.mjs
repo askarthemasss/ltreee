@@ -105,11 +105,24 @@ globalThis.fetch = async (input, init) => {
 };
 try {
   const server = await createServer({
-    server: { host: "127.0.0.1", port: 0, strictPort: true },
+    // This fixture only needs the actual route transformation, not browser prebundling.
+    // Explicitly stop the cold optimizer from blocking headless runners.
+    plugins: [
+      {
+        name: "seo-fixture-no-dep-discovery",
+        enforce: "post",
+        configEnvironment(_name, config) {
+          config.optimizeDeps = { ...config.optimizeDeps, noDiscovery: true, include: [] };
+        },
+      },
+    ],
+    server: { host: "127.0.0.1", port: 0, strictPort: true, watch: null },
     clearScreen: false,
   });
   try {
+    console.log("SEO fixture: Vite configured");
     await server.listen();
+    console.log("SEO fixture: loopback listener ready");
     const port = server.httpServer.address().port;
     const origin = `http://127.0.0.1:${port}`;
     const compiled = (
@@ -117,6 +130,7 @@ try {
     ).code;
     const id = compiled.match(/createClientRpc\(\s*"([^"]+)"/)?.[1];
     assert.ok(id, "Dev SEO function ID missing");
+    console.log("SEO fixture: actual serverFn client transform ready");
     async function invoke(token) {
       const headers = new Headers({
         "content-type": "application/json",
@@ -124,6 +138,7 @@ try {
         "x-tsr-serverFn": "true",
         origin: origin,
         "sec-fetch-site": "same-origin",
+        connection: "close",
       });
       if (token) headers.set("authorization", `Bearer ${token}`);
       return runWithStartContext({ startOptions: { serializationAdapters: [] } }, () =>
@@ -133,6 +148,7 @@ try {
             {
               method: "POST",
               headers,
+              signal: AbortSignal.timeout(60_000),
               data: {
                 display_name: "Fixture",
                 username: "fixture",
@@ -178,6 +194,7 @@ try {
       "SEO server entry point: auth, admission denial/failure, authenticated identity, provider and finalization passed.",
     );
   } finally {
+    server.httpServer?.closeAllConnections();
     await server.close();
   }
 } finally {

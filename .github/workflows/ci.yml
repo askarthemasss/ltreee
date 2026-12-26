@@ -26,6 +26,7 @@ jobs:
       - run: npm run lint
       - run: npm test
       - name: Test actual SEO server function using loopback and intercepted providers
+        timeout-minutes: 4
         run: node tests/seo-dev-entrypoint.mjs
       - run: npm run build
   migrations:
