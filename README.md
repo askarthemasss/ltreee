@@ -33,6 +33,28 @@ LTReee is a link-in-bio platform for people who build things. Every account gets
 | AI               | Vercel AI SDK with an OpenAI-compatible API       |
 | Build            | Vite 8, Nitro (Cloudflare module preset)          |
 | Language         | TypeScript                                        |
+| Data validation  | Zod, PostgreSQL constraints and RLS              |
+| Testing / CI     | Node test runner, ESLint, TypeScript, GitHub Actions and disposable PostgreSQL |
+
+## Architecture
+
+```mermaid
+flowchart TB
+  Visitor["Visitor · published profile, embed, leaderboard"] --> App["React 19 · TanStack Start SSR"]
+  Owner["Signed-in owner · profile and arena editor"] --> App
+  App -->|"browser publishable key + session"| Auth["Supabase Auth"]
+  App -->|"RLS-scoped data"| DB[("Supabase PostgreSQL")]
+  App -->|"server functions"| Server["TanStack Start · authenticated and public handlers"]
+  Server -->|"published-media checks"| Storage[("Private Supabase Storage")]
+  Server -->|"tracking, ranking, validated reads"| DB
+  Server -->|"authenticated SEO request"| Gate["Durable SEO admission · reserve / finalize RPC"]
+  Gate <--> DB
+  Gate -->|"only admitted requests"| AI["OpenAI-compatible AI SDK · server key"]
+  Build["Vite 8 · Nitro build"] --> App
+  CI["GitHub Actions · isolated DB + synthetic HTTP checks"] --> Build
+```
+
+**Repository architecture, not a rollout claim:** the existing primary is Lovable Cloud; a Vercel runtime build exists in source, and the default Nitro preset is Cloudflare-compatible. New migrations and a compatible hosted release remain deferred. AI calls require verified authentication and admission; routine tests use fixtures and never call the provider.
 
 ## Getting started
 
