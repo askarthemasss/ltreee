@@ -4,26 +4,36 @@ import { usernameError } from "@/lib/validation";
 import { toast } from "sonner";
 import { reorderRows } from "@/lib/reorder";
 import { pendingMigrationRpc } from "@/lib/pending-migration-rpc";
+import { ownerQueryKey } from "@/lib/owner-query";
+import { useOwnerId } from "@/hooks/useOwnerId";
 import type { Database } from "@/integrations/supabase/types";
 
 export type Profile = Database["public"]["Tables"]["profiles"]["Row"];
 export type LinkRow = Database["public"]["Tables"]["links"]["Row"];
 
 export function useSession() {
+  const ownerId = useOwnerId();
   return useQuery({
-    queryKey: ["session"],
-    queryFn: async () => (await supabase.auth.getUser()).data.user,
+    queryKey: ownerQueryKey(ownerId, "session"),
+    queryFn: async () => {
+      const { data, error } = await supabase.auth.getUser();
+      if (error || data.user?.id !== ownerId)
+        throw new Error("Your session changed. Please refresh.");
+      return data.user;
+    },
     staleTime: 60_000,
   });
 }
 
 export function useProfile() {
+  const ownerId = useOwnerId();
   return useQuery({
-    queryKey: ["profile"],
+    queryKey: ownerQueryKey(ownerId, "profile"),
     queryFn: async (): Promise<Profile | null> => {
-      const { data: userData } = await supabase.auth.getUser();
+      const { data: userData, error: authError } = await supabase.auth.getUser();
       const user = userData.user;
-      if (!user) return null;
+      if (authError || user?.id !== ownerId)
+        throw new Error("Your session changed. Please refresh.");
       const { data, error } = await supabase
         .from("profiles")
         .select("*")
@@ -36,8 +46,9 @@ export function useProfile() {
 }
 
 export function useLinks(profileId: string | undefined) {
+  const ownerId = useOwnerId();
   return useQuery({
-    queryKey: ["links", profileId],
+    queryKey: ownerQueryKey(ownerId, "links", profileId),
     enabled: Boolean(profileId),
     queryFn: async (): Promise<LinkRow[]> => {
       const { data, error } = await supabase
@@ -53,6 +64,7 @@ export function useLinks(profileId: string | undefined) {
 }
 
 export function useCreateProfile() {
+  const ownerId = useOwnerId();
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (input: { username: string; display_name: string }) => {
@@ -60,7 +72,7 @@ export function useCreateProfile() {
       if (errorMessage) throw new Error(errorMessage);
       const { data: userData } = await supabase.auth.getUser();
       const user = userData.user;
-      if (!user) throw new Error("You need to be signed in.");
+      if (user?.id !== ownerId) throw new Error("Your session changed. Please sign in again.");
       const { data, error } = await supabase
         .from("profiles")
         .insert({ user_id: user.id, username: input.username, display_name: input.display_name })
@@ -69,11 +81,12 @@ export function useCreateProfile() {
       if (error) throw error;
       return data;
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["profile"] }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ownerQueryKey(ownerId, "profile") }),
   });
 }
 
 export function useUpdateProfile() {
+  const ownerId = useOwnerId();
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (patch: Partial<Profile> & { id: string }) => {
@@ -86,20 +99,23 @@ export function useUpdateProfile() {
         .from("profiles")
         .update(rest)
         .eq("id", id)
+        .eq("user_id", ownerId)
         .select()
         .single();
       if (error) throw error;
       return data;
     },
     onSuccess: (data) => {
-      qc.setQueryData(["profile"], data);
+      qc.setQueryData(ownerQueryKey(ownerId, "profile"), data);
     },
   });
 }
 
 export function useLinkMutations(profileId: string | undefined) {
+  const ownerId = useOwnerId();
   const qc = useQueryClient();
-  const invalidate = () => qc.invalidateQueries({ queryKey: ["links", profileId] });
+  const invalidate = () =>
+    qc.invalidateQueries({ queryKey: ownerQueryKey(ownerId, "links", profileId) });
 
   const create = useMutation({
     mutationFn: async (input: {
@@ -133,7 +149,7 @@ export function useLinkMutations(profileId: string | undefined) {
   });
 
   const reorder = useMutation({
-    scope: { id: `links-reorder:${profileId}` },
+    scope: { id: `links-reorder:${ownerId}:${profileId}` },
     mutationFn: (ordered: LinkRow[]) =>
       reorderRows(profileId, ordered, (args) =>
         pendingMigrationRpc(supabase)<void>("reorder_links", args),
