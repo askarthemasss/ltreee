@@ -23,6 +23,8 @@ import { useProfile } from "@/hooks/useLTReee";
 import { useProjectMutations, useProjects, type ProjectRow } from "@/hooks/useProjects";
 import { getArenaStats, type ArenaStats } from "@/lib/arena-stats.functions";
 import { profileUrl } from "@/lib/site-url";
+import { ownerQueryKey } from "@/lib/owner-query";
+import { useOwnerId } from "@/hooks/useOwnerId";
 
 export const Route = createFileRoute("/_authenticated/arena")({
   head: () => ({
@@ -39,6 +41,7 @@ export const Route = createFileRoute("/_authenticated/arena")({
 });
 
 function ArenaEditorPage() {
+  const ownerId = useOwnerId();
   const profileQuery = useProfile();
   const profile = profileQuery.data;
   const projectsQuery = useProjects(profile?.id);
@@ -46,7 +49,7 @@ function ArenaEditorPage() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<ProjectRow | null>(null);
   const statsQuery = useQuery<ArenaStats>({
-    queryKey: ["arena-stats"],
+    queryKey: ownerQueryKey(ownerId, "arena-stats"),
     queryFn: () => getArenaStats(),
   });
   const viewsByProject = new Map(
