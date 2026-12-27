@@ -4,6 +4,8 @@ import { BarChart3 } from "lucide-react";
 import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
 import { getEmbedStats, type EmbedStats } from "@/lib/embed-stats.functions";
 import { getArenaStats, type ArenaStats } from "@/lib/arena-stats.functions";
+import { ownerQueryKey } from "@/lib/owner-query";
+import { useOwnerId } from "@/hooks/useOwnerId";
 
 export const Route = createFileRoute("/_authenticated/analytics")({
   head: () => ({
@@ -36,8 +38,9 @@ function Bar({ label, count, max }: { label: string; count: number; max: number 
 }
 
 function AnalyticsContent() {
+  const ownerId = useOwnerId();
   const { data: stats } = useSuspenseQuery<EmbedStats>({
-    queryKey: ["embed-stats"],
+    queryKey: ownerQueryKey(ownerId, "embed-stats"),
     queryFn: () => getEmbedStats(),
   });
 
@@ -134,8 +137,9 @@ function AnalyticsContent() {
 }
 
 function ArenaSection() {
+  const ownerId = useOwnerId();
   const { data: stats } = useSuspenseQuery<ArenaStats>({
-    queryKey: ["arena-stats"],
+    queryKey: ownerQueryKey(ownerId, "arena-stats"),
     queryFn: () => getArenaStats(),
   });
 
