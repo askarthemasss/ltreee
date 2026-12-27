@@ -1,5 +1,7 @@
-import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, redirect } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
+import { useSession } from "@/hooks/useSession";
+import { ownerCanRender } from "@/lib/owner-query";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
@@ -29,5 +31,27 @@ export const Route = createFileRoute("/_authenticated")({
       search: { next: location.pathname + location.searchStr },
     });
   },
-  component: () => <Outlet />,
+  component: AuthenticatedOutlet,
 });
+
+function AuthenticatedOutlet() {
+  const { user } = Route.useRouteContext();
+  const { session, loading } = useSession();
+  // Auth events may arrive before the async route guard has finished
+  // reloading the new account. Never render the old owner's private outlet.
+  if (!ownerCanRender(user.id, session?.user.id ?? null, loading)) {
+    return (
+      <div role="status" className="grid min-h-screen place-items-center text-muted-foreground">
+        <div className="space-y-3 text-center">
+          <p>{loading || session ? "Checking session…" : "Your session is unavailable."}</p>
+          {!loading && !session && (
+            <Link to="/auth" className="text-primary underline">
+              Sign in again
+            </Link>
+          )}
+        </div>
+      </div>
+    );
+  }
+  return <Outlet key={user.id} />;
+}

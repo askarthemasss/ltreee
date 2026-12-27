@@ -179,6 +179,7 @@ Server-only modules use the `.server.ts` suffix or are imported dynamically insi
 - Row-level security is enabled on all user tables.
 - Anonymous reads are limited to published profiles, visible links/projects, and opt-in public contact details.
 - Writes are owner-scoped through RLS, with bearer-token middleware on protected server functions.
+- Authenticated profile, private-link, project, session and analytics cache entries are keyed by owner. Sign-out and account changes evict private cache entries, and the dashboard waits for the client session and protected route owner to agree before rendering. This complements RLS; it does not change database policies.
 - The service-role key is only used in server modules.
 - Embed tracking uses HMAC-signed, short-lived tokens with replay protection.
 - Avatar and cover origin proxies check that files belong to a published profile; cached copies may outlive an unpublish operation until cache expiration.

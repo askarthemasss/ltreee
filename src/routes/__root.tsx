@@ -14,6 +14,7 @@ import appCss from "../styles.css?url";
 import { Toaster } from "@/components/ui/sonner";
 import { StarBackground } from "@/components/StarBackground";
 import { supabase } from "@/integrations/supabase/client";
+import { isOwnerBoundary, OWNER_QUERY_PREFIX } from "@/lib/owner-query";
 
 function NotFoundComponent() {
   return (
@@ -157,6 +158,7 @@ function RootComponent() {
   useEffect(() => {
     let cancelled = false;
     let redirecting = false;
+    let observedOwner: string | null | undefined;
 
     async function redirectAfterOAuth() {
       if (cancelled || redirecting || window.location.pathname !== "/") return;
@@ -172,10 +174,27 @@ function RootComponent() {
       void router.navigate({ href: destination, replace: true });
     }
 
-    const { data } = supabase.auth.onAuthStateChange((event) => {
-      if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
-      router.invalidate();
-      if (event !== "SIGNED_OUT") queryClient.invalidateQueries();
+    const { data } = supabase.auth.onAuthStateChange((event, session) => {
+      const nextOwner = session?.user.id ?? null;
+      const ownerChanged = isOwnerBoundary(observedOwner, nextOwner, event);
+      observedOwner = nextOwner;
+      if (ownerChanged) {
+        // Remove private cache immediately, including signout from another
+        // tab. Owner-keyed queries and mutation callbacks cannot repopulate
+        // another user's query while a previous request settles.
+        void queryClient.cancelQueries({ queryKey: OWNER_QUERY_PREFIX });
+        queryClient.removeQueries({ queryKey: OWNER_QUERY_PREFIX });
+      }
+      if (event === "INITIAL_SESSION") return;
+      if (
+        !ownerChanged &&
+        event !== "SIGNED_IN" &&
+        event !== "SIGNED_OUT" &&
+        event !== "USER_UPDATED"
+      )
+        return;
+      void router.invalidate();
+      if (event !== "SIGNED_OUT") void queryClient.invalidateQueries();
       if (event === "SIGNED_IN") void redirectAfterOAuth();
     });
 

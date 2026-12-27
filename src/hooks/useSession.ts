@@ -9,18 +9,27 @@ export function useSession() {
 
   useEffect(() => {
     let cancelled = false;
+    let observedAuthEvent = false;
 
     const { data } = supabase.auth.onAuthStateChange((_event, next) => {
       if (cancelled) return;
+      observedAuthEvent = true;
       setSession(next);
       setLoading(false);
     });
 
-    void supabase.auth.getSession().then(({ data: result }) => {
-      if (cancelled) return;
-      setSession(result.session);
-      setLoading(false);
-    });
+    void supabase.auth
+      .getSession()
+      .then(({ data: result }) => {
+        if (cancelled || observedAuthEvent) return;
+        setSession(result.session);
+        setLoading(false);
+      })
+      .catch(() => {
+        if (cancelled || observedAuthEvent) return;
+        setSession(null);
+        setLoading(false);
+      });
 
     return () => {
       cancelled = true;

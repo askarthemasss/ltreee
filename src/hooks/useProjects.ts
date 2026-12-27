@@ -3,6 +3,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { reorderRows } from "@/lib/reorder";
 import { pendingMigrationRpc } from "@/lib/pending-migration-rpc";
+import { ownerQueryKey } from "@/lib/owner-query";
+import { useOwnerId } from "@/hooks/useOwnerId";
 import type { Database } from "@/integrations/supabase/types";
 
 export type ProjectRow = Database["public"]["Tables"]["projects"]["Row"];
@@ -18,8 +20,9 @@ export type ProjectInput = {
 };
 
 export function useProjects(profileId: string | undefined) {
+  const ownerId = useOwnerId();
   return useQuery({
-    queryKey: ["projects", profileId],
+    queryKey: ownerQueryKey(ownerId, "projects", profileId),
     enabled: Boolean(profileId),
     queryFn: async (): Promise<ProjectRow[]> => {
       const { data, error } = await supabase
@@ -35,8 +38,10 @@ export function useProjects(profileId: string | undefined) {
 }
 
 export function useProjectMutations(profileId: string | undefined) {
+  const ownerId = useOwnerId();
   const qc = useQueryClient();
-  const invalidate = () => qc.invalidateQueries({ queryKey: ["projects", profileId] });
+  const invalidate = () =>
+    qc.invalidateQueries({ queryKey: ownerQueryKey(ownerId, "projects", profileId) });
 
   const create = useMutation({
     mutationFn: async (input: ProjectInput & { display_order: number }) => {
@@ -66,7 +71,7 @@ export function useProjectMutations(profileId: string | undefined) {
   });
 
   const reorder = useMutation({
-    scope: { id: `projects-reorder:${profileId}` },
+    scope: { id: `projects-reorder:${ownerId}:${profileId}` },
     mutationFn: (ordered: ProjectRow[]) =>
       reorderRows(profileId, ordered, (args) =>
         pendingMigrationRpc(supabase)<void>("reorder_projects", args),
