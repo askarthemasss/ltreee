@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
+import { lovable } from "@/integrations/lovable";
 
 const AUTH_REDIRECT_KEY = "ltreee-auth-redirect";
 
@@ -108,16 +109,23 @@ function AuthPage() {
     sessionStorage.setItem(AUTH_REDIRECT_KEY, destination);
 
     try {
-      // Always return to this public route. The root auth listener consumes the
-      // pending destination after the OAuth session has been established.
-      const { error } = await supabase.auth.signInWithOAuth({
-        provider: "google",
-        options: { redirectTo: window.location.origin },
+      // The Lovable broker supports both the editor popup and full-page OAuth.
+      // Full-page redirects return to /, where the root listener consumes the
+      // pending destination after the session has been established.
+      const result = await lovable.auth.signInWithOAuth("google", {
+        redirect_uri: window.location.origin,
       });
-      if (error) {
+      if (result.error) {
         sessionStorage.removeItem(AUTH_REDIRECT_KEY);
-        toast.error("Google sign-in failed. Please try again.");
+        toast.error(result.error.message || "Google sign-in failed. Please try again.");
+        return;
       }
+      if (result.redirected) return;
+
+      // In the editor preview, the broker sets the session after its popup
+      // closes instead of reloading the app, so continue from this page.
+      sessionStorage.removeItem(AUTH_REDIRECT_KEY);
+      goNext();
     } catch (error) {
       sessionStorage.removeItem(AUTH_REDIRECT_KEY);
       toast.error(
