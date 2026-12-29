@@ -104,3 +104,45 @@ DO $$ BEGIN
  EXCEPTION WHEN insufficient_privilege THEN NULL; END;
 END $$;
 RESET ROLE;
+-- Public profile view regression (20261229110000): apply the contact/privacy
+-- migrations and the fix, then read as anon exactly like the app does.
+\ir ../supabase/migrations/20260902064258_ae38eff6-e698-4efd-977b-e460981190c3.sql
+\ir ../supabase/migrations/20260902185337_054088bf-6848-4049-8029-7133b76f3be9.sql
+\ir ../supabase/migrations/20260903163032_eb01303f-76e9-42e1-ab31-6329cbe476d6.sql
+\ir ../supabase/migrations/20260903164837_8d57cac7-b0eb-4322-b561-5baeac34c114.sql
+\ir ../supabase/migrations/20260909145601_2ce60be3-b127-45f8-add8-c14fb50fc55f.sql
+INSERT INTO public.profiles(id,user_id,username,is_published,email,phone,show_email,show_phone) VALUES
+ ('10000000-0000-0000-0000-000000000003','00000000-0000-0000-0000-000000000003','hidden-one',false,'hidden@example.invalid','+10000000003',true,true);
+UPDATE public.profiles SET email='owner@example.invalid',phone='+10000000001',show_email=true,show_phone=false
+ WHERE username='fixture-owner';
+UPDATE public.profiles SET email='other@example.invalid',phone='+10000000002',show_email=false,show_phone=false
+ WHERE username='other';
+\ir ../supabase/migrations/20261229110000_fix_public_profiles_view.sql
+UPDATE public.profiles SET seo_title='Fixture SEO',seo_description='Fixture description'
+ WHERE username='fixture-owner';
+SET ROLE anon;
+DO $$
+DECLARE r record;
+BEGIN
+ -- Full column list selected by src/lib/public-profile.functions.ts
+ SELECT id,user_id,username,display_name,bio,avatar_url,location,website_url,
+        email,phone,seo_title,seo_description
+   INTO r FROM public.public_profiles WHERE username='fixture-owner';
+ IF r.username IS NULL THEN RAISE EXCEPTION 'published profile missing from view'; END IF;
+ IF r.email <> 'owner@example.invalid' THEN RAISE EXCEPTION 'opted-in email not exposed'; END IF;
+ IF r.phone IS NOT NULL THEN RAISE EXCEPTION 'non-opted-in phone exposed'; END IF;
+ IF r.seo_title <> 'Fixture SEO' OR r.seo_description <> 'Fixture description' THEN
+  RAISE EXCEPTION 'seo columns missing from view'; END IF;
+ SELECT email,phone INTO r FROM public.public_profiles WHERE username='other';
+ IF r.email IS NOT NULL OR r.phone IS NOT NULL THEN
+  RAISE EXCEPTION 'non-opted-in contacts exposed'; END IF;
+ IF EXISTS (SELECT FROM public.public_profiles WHERE username='hidden-one') THEN
+  RAISE EXCEPTION 'unpublished profile exposed'; END IF;
+ BEGIN PERFORM email FROM public.profiles LIMIT 1;
+  RAISE EXCEPTION 'direct anon email read accepted';
+ EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+ BEGIN PERFORM phone FROM public.profiles LIMIT 1;
+  RAISE EXCEPTION 'direct anon phone read accepted';
+ EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+END $$;
+RESET ROLE;
