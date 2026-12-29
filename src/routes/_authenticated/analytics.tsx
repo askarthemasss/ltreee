@@ -74,7 +74,7 @@ function AnalyticsContent() {
         ].map((s) => (
           <div key={s.label} className="rounded-xl border border-border p-4">
             <p className="text-sm text-muted-foreground">{s.label}</p>
-            <p className="mt-1 text-3xl font-semibold">{s.value}</p>
+            <p className="mt-1 truncate text-2xl font-semibold tabular-nums sm:text-3xl">{s.value}</p>
           </div>
         ))}
       </div>
@@ -187,9 +187,9 @@ function ArenaSection() {
             <h3 className="mb-3 text-sm font-medium">Projects by attention</h3>
             <ul className="divide-y divide-border">
               {stats.topProjects.map((p) => (
-                <li key={p.projectId} className="flex items-center justify-between gap-4 py-2.5">
+                <li key={p.projectId} className="flex flex-col gap-1 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
                   <p className="min-w-0 truncate text-sm font-medium">{p.title}</p>
-                  <span className="shrink-0 text-xs text-muted-foreground">
+                  <span className="text-xs text-muted-foreground">
                     {p.views} views · {p.demoClicks} demo · {p.repoClicks} code
                   </span>
                 </li>

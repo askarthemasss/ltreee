@@ -26,18 +26,18 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-dvh overflow-x-clip">
       <header className="sticky top-0 z-20 border-b border-border bg-background/80 backdrop-blur">
-        <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-5 py-3">
-          <Link to="/" className="font-display text-base font-semibold">
+        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 sm:px-5">
+          <Link to="/" className="inline-flex min-h-11 items-center font-display text-base font-semibold">
             LTReee
           </Link>
-          <nav aria-label="Dashboard" className="flex items-center gap-1">
+          <nav aria-label="Dashboard" className="order-3 -mx-1 flex w-full min-w-0 items-center gap-1 overflow-x-auto px-1 pb-1 [scrollbar-width:none] lg:order-none lg:mx-0 lg:w-auto lg:overflow-visible lg:pb-0">
             {NAV.map((item) => (
               <Link
                 key={item.to}
                 to={item.to}
-                className={`rounded-lg px-3 py-1.5 text-sm transition-colors ${
+                className={`flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-lg px-3 text-sm transition-colors ${
                   pathname === item.to
                     ? "bg-secondary text-foreground"
                     : "text-muted-foreground hover:text-foreground"
@@ -54,7 +54,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
           </nav>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-6xl px-5 py-6 sm:py-8">{children}</main>
+      <main className="mx-auto w-full min-w-0 max-w-6xl px-4 py-6 sm:px-5 sm:py-8">{children}</main>
     </div>
   );
 }

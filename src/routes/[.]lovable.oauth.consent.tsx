@@ -103,7 +103,7 @@ function Consent() {
   return (
     <main className="flex min-h-screen items-center justify-center px-5 py-16">
       <div className="w-full max-w-sm rounded-2xl glass p-6 sm:p-8">
-        <h1 className="font-display text-xl font-semibold">Connect {clientName} to LTReee</h1>
+        <h1 className="break-words font-display text-xl font-semibold [overflow-wrap:anywhere]">Connect {clientName} to LTReee</h1>
         <p className="mt-3 text-sm text-muted-foreground">
           {clientName} will be able to read and edit your LTReee profile, links and Arena projects,
           generate embed code, and vote on leaderboard projects as you. You can disconnect it from
