@@ -39,6 +39,8 @@ const originalFetch = globalThis.fetch;
 const originalError = console.error;
 let authAllowed = false;
 let mode = "busy";
+let sitemapFixture = false;
+const sitemapQueries = [];
 const calls = [];
 const unexpected = [];
 const response = (body, status = 200) =>
@@ -48,7 +50,33 @@ globalThis.fetch = async (input, init) => {
   const headers = new Headers(input instanceof Request ? input.headers : init?.headers);
   const body = input instanceof Request ? await input.clone().text() : init?.body;
   if (url.origin === env.SUPABASE_URL && url.pathname === "/rest/v1/public_profiles") {
-    return response([]); // Synthetic unknown public profile.
+    if (!sitemapFixture) return response([]); // Synthetic unknown public profile.
+    assert.equal(headers.get("apikey"), env.SUPABASE_PUBLISHABLE_KEY);
+    assert.equal(url.searchParams.get("is_published"), "eq.true");
+    sitemapQueries.push("published_profiles");
+    const profiles = [
+      { id: "visible-project-profile", username: "fixture-published", is_published: true },
+      { id: "hidden-project-profile", username: "fixture-no-visible-project", is_published: true },
+      { id: "unpublished-profile", username: "fixture-unpublished", is_published: false },
+    ].filter(({ is_published }) => is_published);
+    return response(
+      url.searchParams.get("select") === "username"
+        ? profiles.map(({ username }) => ({ username }))
+        : profiles.map(({ id, username }) => ({ id, username })),
+    );
+  }
+  if (sitemapFixture && url.origin === env.SUPABASE_URL && url.pathname === "/rest/v1/projects") {
+    assert.equal(headers.get("apikey"), env.SUPABASE_PUBLISHABLE_KEY);
+    assert.equal(url.searchParams.get("is_visible"), "eq.true");
+    sitemapQueries.push("visible_projects");
+    const projects = [
+      { profile_id: "visible-project-profile", is_visible: true },
+      { profile_id: "hidden-project-profile", is_visible: false },
+      { profile_id: "unpublished-profile", is_visible: true },
+    ];
+    return response(
+      projects.filter(({ is_visible }) => is_visible).map(({ profile_id }) => ({ profile_id })),
+    );
   }
   if (url.origin === env.SUPABASE_URL && url.pathname === "/auth/v1/user") {
     calls.push("auth");
@@ -207,6 +235,62 @@ try {
         assert.match(html, /apple-touch-icon\.png/);
         assert.match(html, /https:\/\/ltreee\.app\//);
       }
+    }
+    // Unauthenticated owner routes still serve a client-side shell. They must
+    // never advertise an indexable document just because their SSR is disabled.
+    for (const pathname of [
+      "/dashboard",
+      "/private",
+      "/analytics",
+      "/arena",
+      "/embed",
+      "/settings",
+    ]) {
+      const ownerPage = await fetcher(origin + pathname);
+      assert.equal(ownerPage.status, 200, pathname);
+      const html = await ownerPage.text();
+      assert.match(html, /<meta[^>]+name="robots"[^>]+content="noindex, nofollow"/);
+      assert.doesNotMatch(html, /<meta[^>]+name="robots"[^>]+content="index,/);
+    }
+    sitemapFixture = true;
+    try {
+      const configuredSitemap = await fetcher(origin + "/sitemap.xml");
+      assert.equal(configuredSitemap.status, 200);
+      assert.equal(configuredSitemap.headers.get("x-sitemap-mode"), "profiles");
+      const xml = await configuredSitemap.text();
+      assert.match(xml, /<loc>https:\/\/ltreee\.app\/developers<\/loc>/);
+      assert.match(xml, /<loc>https:\/\/ltreee\.app\/fixture-published<\/loc>/);
+      assert.match(xml, /<loc>https:\/\/ltreee\.app\/fixture-published\?view=arena<\/loc>/);
+      assert.match(xml, /<loc>https:\/\/ltreee\.app\/fixture-no-visible-project<\/loc>/);
+      assert.doesNotMatch(xml, /fixture-no-visible-project\?view=arena|fixture-unpublished/);
+      assert.deepEqual(sitemapQueries, [
+        "published_profiles",
+        "published_profiles",
+        "visible_projects",
+      ]);
+
+      for (const keys of [
+        ["SUPABASE_URL"],
+        ["SUPABASE_PUBLISHABLE_KEY"],
+        ["SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY"],
+      ]) {
+        Object.assign(process.env, env);
+        for (const key of keys) delete process.env[key];
+        sitemapQueries.length = 0;
+        const fallback = await fetcher(origin + "/sitemap.xml");
+        assert.equal(fallback.status, 200);
+        assert.match(fallback.headers.get("content-type"), /application\/xml/);
+        assert.equal(fallback.headers.get("x-sitemap-mode"), "static");
+        const xml = await fallback.text();
+        assert.match(xml, /<loc>https:\/\/ltreee\.app\/developers<\/loc>/);
+        assert.equal((xml.match(/<loc>/g) ?? []).length, 8);
+        assert.doesNotMatch(xml, /\/(?:dashboard|private|settings|auth)<\/loc>|fixture-published/);
+        assert.deepEqual(sitemapQueries, []);
+        assert.deepEqual(unexpected, []);
+      }
+    } finally {
+      sitemapFixture = false;
+      Object.assign(process.env, env);
     }
     const missing = await fetcher(origin + "/fixture-unknown-user");
     assert.equal(missing.status, 404);
