@@ -208,6 +208,22 @@ try {
         assert.match(html, /https:\/\/ltreee\.app\//);
       }
     }
+    // Unauthenticated owner routes still serve a client-side shell. They must
+    // never advertise an indexable document just because their SSR is disabled.
+    for (const pathname of [
+      "/dashboard",
+      "/private",
+      "/analytics",
+      "/arena",
+      "/embed",
+      "/settings",
+    ]) {
+      const ownerPage = await fetcher(origin + pathname);
+      assert.equal(ownerPage.status, 200, pathname);
+      const html = await ownerPage.text();
+      assert.match(html, /<meta[^>]+name="robots"[^>]+content="noindex, nofollow"/);
+      assert.doesNotMatch(html, /<meta[^>]+name="robots"[^>]+content="index,/);
+    }
     const missing = await fetcher(origin + "/fixture-unknown-user");
     assert.equal(missing.status, 404);
     await missing.body?.cancel();
