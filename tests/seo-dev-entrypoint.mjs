@@ -184,7 +184,9 @@ try {
     for (const path of await readdir(root, { recursive: true })) {
       if (!path.endsWith(".mjs")) continue;
       const bundle = await readFile(join(root, path), "utf8");
-      for (const match of bundle.matchAll(/id:\s*"([a-f0-9]+)"\s*,\s*name:\s*"generateProfileSeo"/g)) {
+      for (const match of bundle.matchAll(
+        /id:\s*"([a-f0-9]+)"\s*,\s*name:\s*"generateProfileSeo"/g,
+      )) {
         ids.add(match[1]);
       }
     }
