@@ -1,4 +1,4 @@
-import { defineTool } from "@lovable.dev/mcp-js";
+import { defineTool } from "../define-tool";
 import { z } from "zod";
 import type { Database } from "@/integrations/supabase/types";
 import { detectPlatform } from "@/lib/platforms";
@@ -18,6 +18,7 @@ export default defineTool({
     is_private: z.boolean().optional().describe("Whether only the owner can see the link."),
     display_order: z.number().int().min(0).optional(),
   },
+  examples: [{ id: "00000000-0000-4000-8000-000000000000", title: "Blog", is_active: true }],
   annotations: {
     readOnlyHint: false,
     destructiveHint: false,

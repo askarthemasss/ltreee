@@ -1,5 +1,4 @@
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
-import { mcpPlugin } from "@lovable.dev/mcp-js/stacks/tanstack/vite";
 import { loadEnv, type ConfigEnv } from "vite";
 import { publicBuildEnv } from "./src/lib/public-build-env.ts";
 
@@ -10,7 +9,6 @@ export default (env: ConfigEnv) => {
   const buildEnv = { ...process.env, ...loadEnv(env.mode, process.cwd(), "VITE_") };
   return defineConfig({
     vite: {
-      plugins: [mcpPlugin()],
       define: {
         ...publicBuildEnv(buildEnv, {
           // Public, verified connection identity for this existing Cloud project.

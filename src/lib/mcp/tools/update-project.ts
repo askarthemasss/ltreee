@@ -1,4 +1,4 @@
-import { defineTool } from "@lovable.dev/mcp-js";
+import { defineTool } from "../define-tool";
 import { z } from "zod";
 import type { Database } from "@/integrations/supabase/types";
 import { normalizeUrl } from "@/lib/validation";
@@ -20,6 +20,9 @@ export default defineTool({
     on_leaderboard: z.boolean().optional(),
     display_order: z.number().int().min(0).optional(),
   },
+  examples: [
+    { id: "00000000-0000-4000-8000-000000000000", is_visible: true, on_leaderboard: true },
+  ],
   annotations: {
     readOnlyHint: false,
     destructiveHint: false,

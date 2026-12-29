@@ -2,10 +2,9 @@
 
 - Public profile share metadata uses the published avatar and identity so previews stay synchronized without storing generated files.
 - Vite must explicitly embed only the public Cloud URL and publishable/anonymous key through `publicBuildEnv`; server environment variables are not available in browsers, and private keys must remain server-only.
-- MCP server tools live in `src/lib/mcp/` and use caller-scoped Cloud clients with OAuth; `mcpPlugin()` generates the MCP routes, which must not be hand-edited.
+- MCP server is implemented in-repo in `src/lib/mcp/` (Streamable HTTP JSON-RPC at `src/routes/mcp.ts`, Supabase Auth OAuth/JWKS verification, caller-scoped clients so RLS applies); no third-party MCP framework or route generator.
 - Browser-local WebMCP tools stay in the components that own their visible controls and use `runWebMCPTool` for telemetry.
 - See `README.md` for setup, architecture, environment variables, and deployment.
-
 
 ## Engineering delivery gate
 

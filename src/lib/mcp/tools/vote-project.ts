@@ -1,4 +1,4 @@
-import { defineTool } from "@lovable.dev/mcp-js";
+import { defineTool } from "../define-tool";
 import { z } from "zod";
 import { currentProfile, errorResult, jsonResult, notAuthed } from "./shared";
 
@@ -13,6 +13,7 @@ export default defineTool({
       .union([z.literal(-1), z.literal(0), z.literal(1)])
       .describe("1 for upvote, -1 for downvote, or 0 to remove the existing vote."),
   },
+  examples: [{ project_id: "00000000-0000-4000-8000-000000000000", value: 1 }],
   annotations: {
     readOnlyHint: false,
     destructiveHint: false,

@@ -1,4 +1,4 @@
-import { defineTool } from "@lovable.dev/mcp-js";
+import { defineTool } from "../define-tool";
 import { z } from "zod";
 import { currentProfile, errorResult, jsonResult, notAuthed, toLinkJson } from "./shared";
 
@@ -7,6 +7,7 @@ export default defineTool({
   title: "Delete a link",
   description: "Permanently remove one of the signed-in user's links from their LTReee page.",
   inputSchema: { id: z.string().uuid().describe("Link id from list_links.") },
+  examples: [{ id: "00000000-0000-4000-8000-000000000000" }],
   annotations: {
     readOnlyHint: false,
     destructiveHint: true,

@@ -1,4 +1,4 @@
-import { defineTool } from "@lovable.dev/mcp-js";
+import { defineTool } from "../define-tool";
 import { z } from "zod";
 import { embedHeight } from "@/lib/embed";
 import { PUBLIC_SITE_ORIGIN } from "@/lib/site-url";
@@ -42,6 +42,7 @@ export default defineTool({
       .optional()
       .describe("Optional iframe height in pixels; otherwise calculated from the links."),
   },
+  examples: [{ layout: "vertical", theme: "dark" }],
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
   handler: async (input, ctx) => {
     if (!ctx.isAuthenticated()) return notAuthed;

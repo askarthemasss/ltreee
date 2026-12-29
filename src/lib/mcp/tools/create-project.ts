@@ -1,4 +1,4 @@
-import { defineTool } from "@lovable.dev/mcp-js";
+import { defineTool } from "../define-tool";
 import { z } from "zod";
 import { normalizeUrl } from "@/lib/validation";
 import { currentProfile, errorResult, jsonResult, notAuthed, toProjectJson } from "./shared";
@@ -33,6 +33,17 @@ export default defineTool({
       .optional()
       .describe("Opt the project into the public LTReee leaderboard."),
   },
+  examples: [
+    {
+      title: "My App",
+      description: "What it does",
+      demo_url: "https://example.com",
+      repo_url: "https://github.com/you/app",
+      tags: ["TypeScript"],
+      is_visible: true,
+      on_leaderboard: true,
+    },
+  ],
   annotations: {
     readOnlyHint: false,
     destructiveHint: false,

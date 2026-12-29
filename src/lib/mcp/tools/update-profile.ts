@@ -1,4 +1,4 @@
-import { defineTool } from "@lovable.dev/mcp-js";
+import { defineTool } from "../define-tool";
 import { z } from "zod";
 import type { Database } from "@/integrations/supabase/types";
 import { normalizeUrl } from "@/lib/validation";
@@ -29,6 +29,7 @@ export default defineTool({
       .describe("Website URL (http/https), or null to clear."),
     is_published: z.boolean().optional().describe("Whether the public page is live."),
   },
+  examples: [{ bio: "Building in public", is_published: true }],
   annotations: {
     readOnlyHint: false,
     destructiveHint: false,
