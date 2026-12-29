@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+import { join } from "node:path";
 import { createServer } from "vite";
 import { runWithStartContext } from "@tanstack/start-storage-context";
 import { serverFnFetcher } from "../node_modules/@tanstack/start-client-core/dist/esm/client-rpc/serverFnFetcher.js";
@@ -174,9 +176,22 @@ async function exerciseSeo(origin, id, fetcher) {
 try {
   if (process.argv.includes("--built-vercel")) {
     const entry = new URL("../.vercel/output/functions/__server.func/index.mjs", import.meta.url);
-    const bundle = await readFile(entry, "utf8");
-    const id = bundle.match(/id:\s*"([a-f0-9]+)"\s*,\s*name:\s*"generateProfileSeo"/)?.[1];
-    assert.ok(id, "Built SEO function ID missing");
+    // Nitro emits server-function metadata into split SSR chunks as well as the entry.
+    // Resolve the unique named function from the complete built server, not a
+    // hard-coded chunk name or just index.mjs.
+    const root = fileURLToPath(new URL(".", entry));
+    const ids = new Set();
+    for (const path of await readdir(root, { recursive: true })) {
+      if (!path.endsWith(".mjs")) continue;
+      const bundle = await readFile(join(root, path), "utf8");
+      for (const match of bundle.matchAll(
+        /id:\s*"([a-f0-9]+)"\s*,\s*name:\s*"generateProfileSeo"/g,
+      )) {
+        ids.add(match[1]);
+      }
+    }
+    assert.equal(ids.size, 1, "Expected one built SEO function ID");
+    const [id] = ids;
     const { default: handler } = await import(entry.href);
     const origin = "https://ltreee-fixture.invalid";
     const fetcher = (input, init) =>
@@ -185,7 +200,13 @@ try {
       const response = await fetcher(origin + pathname);
       assert.equal(response.status, 200, pathname);
       assert.match(response.headers.get("content-type") ?? "", /text\/html/);
-      assert.match(await response.text(), /<!DOCTYPE html>/i);
+      const html = await response.text();
+      assert.match(html, /<!DOCTYPE html>/i);
+      if (pathname === "/") {
+        assert.match(html, /Developer Project Showcase/);
+        assert.match(html, /apple-touch-icon\.png/);
+        assert.match(html, /https:\/\/ltreee\.app\//);
+      }
     }
     const missing = await fetcher(origin + "/fixture-unknown-user");
     assert.equal(missing.status, 404);
