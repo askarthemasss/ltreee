@@ -3,6 +3,7 @@ import { PublicProfileView } from "@/components/PublicProfileView";
 import { ArenaView } from "@/components/arena/ArenaView";
 import { avatarSrc } from "@/lib/avatar";
 import { getPublicProfile } from "@/lib/public-profile.functions";
+import { getArenaEventToken } from "@/lib/arena-event.functions";
 import { profileUrl } from "@/lib/site-url";
 
 type ProfileSearch = { view?: "arena" };
@@ -14,7 +15,11 @@ export const Route = createFileRoute("/$username")({
   loader: async ({ params, deps }) => {
     const profile = await getPublicProfile({ data: { username: params.username } });
     if (!profile) throw notFound();
-    return { profile, view: deps.view };
+    const arenaTrackingToken =
+      deps.view === "arena" && (profile.projects?.length ?? 0) > 0
+        ? await getArenaEventToken({ data: { username: params.username } })
+        : null;
+    return { profile, view: deps.view, arenaTrackingToken };
   },
   head: ({ loaderData }) => {
     if (!loaderData) {
@@ -102,7 +107,7 @@ export const Route = createFileRoute("/$username")({
 });
 
 function PublicProfilePage() {
-  const { profile } = Route.useLoaderData();
+  const { profile, arenaTrackingToken } = Route.useLoaderData();
   const { view } = Route.useSearch();
   const projects = profile.projects ?? [];
   const hasArena = projects.length > 0;
@@ -150,6 +155,7 @@ function PublicProfilePage() {
         <div className="w-full">
           <ArenaView
             username={profile.username}
+            trackingToken={arenaTrackingToken}
             displayName={profile.display_name}
             projects={projects}
           />

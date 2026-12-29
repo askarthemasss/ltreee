@@ -25,7 +25,7 @@ export const Route = createFileRoute("/api/public/avatar/$")({
         return new Response(await data.arrayBuffer(), {
           headers: {
             "content-type": data.type || "image/jpeg",
-            "cache-control": "public, max-age=300, stale-while-revalidate=86400",
+            "cache-control": "no-store",
           },
         });
       },

@@ -13,12 +13,21 @@ export const checkUsernameAvailability = createServerFn({ method: "POST" })
       return { available: false };
     }
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: rows, error } = await supabaseAdmin
-      .from("profiles")
-      .select("user_id")
-      .eq("username", username)
-      .limit(1);
-    if (error) throw new Error("Could not check that username right now.");
-    const taken = (rows ?? []).some((r) => r.user_id !== context.userId);
-    return { available: !taken };
+    const [{ data: own, error: ownError }, { data: published, error: publishedError }] =
+      await Promise.all([
+        context.supabase
+          .from("profiles")
+          .select("id")
+          .eq("username", username)
+          .eq("user_id", context.userId)
+          .maybeSingle(),
+        supabaseAdmin
+          .from("public_profiles" as never)
+          .select("username")
+          .eq("username", username)
+          .maybeSingle(),
+      ]);
+    if (ownError || publishedError) throw new Error("Could not check that username right now.");
+    // Only published profiles and the caller's own profile affect availability.
+    return { available: Boolean(own) || !published };
   });

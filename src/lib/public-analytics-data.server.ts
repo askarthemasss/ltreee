@@ -1,5 +1,6 @@
 import type { supabaseAdmin } from "../integrations/supabase/client.server.ts";
 import { insertResult, retry } from "./analytics-guard.server.ts";
+import type { ArenaEventToken } from "./arena-event-token.server.ts";
 
 type Admin = typeof supabaseAdmin;
 type EmbedToken = { profileId: string; nonce: string };
@@ -8,7 +9,7 @@ type Theme = "dark" | "light" | "transparent";
 
 export async function recordProjectEvent(
   supabaseAdmin: Admin,
-  username: string,
+  verified: ArenaEventToken,
   kind: "view" | "demo_click" | "repo_click",
   projectIds: string[],
 ) {
@@ -16,7 +17,7 @@ export async function recordProjectEvent(
   const { data: profile, error: profileError } = await supabaseAdmin
     .from("profiles")
     .select("id")
-    .eq("username", username.toLowerCase())
+    .eq("id", verified.profileId)
     .eq("is_published", true)
     .maybeSingle();
   if (profileError) return retry(503);
@@ -38,9 +39,10 @@ export async function recordProjectEvent(
       project_id: p.id,
       project_title: p.title,
       kind,
+      nonce: verified.nonce,
     })),
   );
-  return insertResult(error);
+  return insertResult(error, "project_events_nonce_project_kind_key");
 }
 
 export async function recordEmbedView(

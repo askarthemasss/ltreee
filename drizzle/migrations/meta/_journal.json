@@ -29,6 +29,13 @@
       "when": 1791206964245,
       "tag": "0003_embed_tracking_nonce",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798529845611,
+      "tag": "0004_protect_project_events_and_contact_preferences",
+      "breakpoints": true
     }
   ]
 }

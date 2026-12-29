@@ -62,7 +62,7 @@ function fixture(
 
 test("all four actual write functions distinguish success and safe retryable failures", async () => {
   const cases = [
-    ["project_events", (c: Admin) => recordProjectEvent(c, "u", "view", ["project"])],
+    ["project_events", (c: Admin) => recordProjectEvent(c, token, "view", ["project"])],
     ["leaderboard_views", recordLeaderboardView],
     ["embed_views", (c: Admin) => recordEmbedView(c, token, "vertical", "dark")],
     ["embed_clicks", (c: Admin) => recordEmbedClick(c, token, "link", "vertical", "dark")],
@@ -81,6 +81,11 @@ test("all four actual write functions distinguish success and safe retryable fai
 
 test("known nonce index conflict is no-op; unknown uniqueness errors stay retryable", async () => {
   for (const [table, name, invoke] of [
+    [
+      "project_events",
+      "project_events_nonce_project_kind_key",
+      (c: Admin) => recordProjectEvent(c, token, "view", ["project"]),
+    ],
     [
       "embed_views",
       "embed_views_nonce_key",
@@ -117,7 +122,7 @@ test("inactive/private/wrong-owner links and lookup failures never insert", asyn
     assert.equal(f.writes.length, 0);
   }
   const projects = fixture({ fail: "projects" });
-  assert.equal((await recordProjectEvent(projects.client, "u", "view", ["project"])).status, 503);
+  assert.equal((await recordProjectEvent(projects.client, token, "view", ["project"])).status, 503);
   assert.equal(projects.writes.length, 0);
 });
 

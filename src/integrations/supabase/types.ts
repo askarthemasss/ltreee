@@ -247,6 +247,7 @@ export type Database = {
           created_at: string
           id: string
           kind: string
+          nonce: string | null
           profile_id: string
           project_id: string | null
           project_title: string
@@ -256,6 +257,7 @@ export type Database = {
           created_at?: string
           id?: string
           kind: string
+          nonce?: string | null
           profile_id: string
           project_id?: string | null
           project_title?: string
@@ -264,6 +266,7 @@ export type Database = {
           created_at?: string
           id?: string
           kind?: string
+          nonce?: string | null
           profile_id?: string
           project_id?: string | null
           project_title?: string

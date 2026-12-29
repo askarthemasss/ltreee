@@ -11,8 +11,8 @@ const isSafeHttpUrl = (u: string | null | undefined) =>
 
 type TrackKind = "view" | "demo_click" | "repo_click";
 
-function track(username: string, kind: TrackKind, projectIds: string[]) {
-  if (projectIds.length === 0) return;
+function track(token: string | null, kind: TrackKind, projectIds: string[]) {
+  if (!token || projectIds.length === 0) return;
   try {
     void fetch("/api/public/project-event", {
       method: "POST",
@@ -22,7 +22,7 @@ function track(username: string, kind: TrackKind, projectIds: string[]) {
           ? { "x-ltreee-event-id": crypto.randomUUID() }
           : {}),
       },
-      body: JSON.stringify({ username, kind, projectIds }),
+      body: JSON.stringify({ token, kind, projectIds }),
       keepalive: true,
     }).catch(() => {});
   } catch {
@@ -146,12 +146,14 @@ function ProjectCard({
 
 export function ArenaView({
   username,
+  trackingToken,
   displayName,
   projects,
   trackViews = true,
   headingLevel = "h1",
 }: {
   username: string;
+  trackingToken: string | null;
   displayName: string;
   projects: PublicProject[];
   trackViews?: boolean;
@@ -163,7 +165,7 @@ export function ArenaView({
   useEffect(() => setReady(true), []);
 
   useEffect(() => {
-    if (!trackViews || projects.length === 0) return;
+    if (!trackViews || !trackingToken || projects.length === 0) return;
     const key = `ltreee-arena-view:${username}`;
     try {
       if (sessionStorage.getItem(key)) return;
@@ -172,11 +174,11 @@ export function ArenaView({
       // Private mode — still count the visit once per page load.
     }
     track(
-      username,
+      trackingToken,
       "view",
       projects.map((p) => p.id),
     );
-  }, [username, projects, trackViews]);
+  }, [username, projects, trackViews, trackingToken]);
 
   return (
     <section className="arena-shell relative isolate min-h-[calc(100svh-2rem)] overflow-hidden bg-arena-void text-arena-bright">
@@ -242,7 +244,7 @@ export function ArenaView({
                 key={project.id}
                 project={project}
                 index={i}
-                onOpen={(kind) => track(username, kind, [project.id])}
+                onOpen={(kind) => track(trackingToken, kind, [project.id])}
               />
             ))}
           </div>
