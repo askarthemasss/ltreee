@@ -1,6 +1,7 @@
 # Project notes
 
 - Public profile share metadata uses the published avatar and identity so previews stay synchronized without storing generated files.
+- Vite must explicitly embed only the public Cloud URL and publishable/anonymous key through `publicBuildEnv`; server environment variables are not available in browsers, and private keys must remain server-only.
 - See `README.md` for setup, architecture, environment variables, and deployment.
 
 
