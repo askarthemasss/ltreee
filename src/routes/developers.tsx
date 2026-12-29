@@ -243,7 +243,7 @@ function DevelopersPage() {
           technical work — here&apos;s how they compare:
         </p>
         <div className="mt-5 overflow-x-auto rounded-2xl glass">
-          <table className="w-full min-w-[480px] text-left text-sm">
+          <table className="w-full min-w-[26rem] text-left text-sm">
             <thead>
               <tr className="border-b border-border/60">
                 <th className="p-4 font-semibold"> </th>

@@ -166,18 +166,18 @@ function Landing() {
   const { isAuthenticated } = useSession();
 
   return (
-    <div className="min-h-screen">
-      <header className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-5 py-6">
+    <div className="min-h-dvh overflow-x-clip">
+      <header className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-4 sm:px-5 sm:py-6">
         <Link
           to="/"
-          className="flex shrink-0 items-center gap-2 font-display text-lg font-semibold"
+          className="flex min-h-11 shrink-0 items-center gap-2 font-display text-lg font-semibold"
         >
           <span className="grid size-8 place-items-center rounded-full border border-primary/40 text-primary">
             <span className="size-2 rounded-full bg-primary" />
           </span>
           LTReee
         </Link>
-        <nav className="flex min-w-0 items-center gap-1.5 sm:gap-2">
+        <nav className="ml-auto flex min-w-0 items-center gap-1.5 sm:gap-2">
           <ThemeToggle />
           {isAuthenticated ? (
             <Button asChild size="sm">
@@ -190,7 +190,7 @@ function Landing() {
               </Button>
               <Button asChild size="sm" className="px-2.5 sm:px-4">
                 <Link to="/auth" search={{ mode: "signup" }}>
-                  Create your LTReee
+                  <span className="sm:hidden">Create</span><span className="hidden sm:inline">Create your LTReee</span>
                 </Link>
               </Button>
             </>
@@ -199,7 +199,7 @@ function Landing() {
       </header>
 
       <main>
-        <section className="mx-auto grid w-full max-w-6xl gap-12 px-5 pb-16 pt-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:pt-20">
+        <section className="mx-auto grid w-full max-w-6xl grid-cols-[minmax(0,1fr)] gap-12 px-4 sm:px-5 pb-16 pt-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:pt-20">
           <div>
             <p className="inline-flex items-center gap-2 rounded-full glass px-3 py-1 text-xs text-muted-foreground">
               <Sparkles className="size-3.5 text-primary" aria-hidden="true" />
@@ -212,7 +212,7 @@ function Landing() {
               Bring your portfolio, socials, projects, and everything you want to share into one
               simple profile.
             </p>
-            <div className="mt-8 flex flex-wrap gap-3">
+            <div className="mt-8 flex flex-col gap-3 min-[420px]:flex-row min-[420px]:flex-wrap">
               <Button asChild size="lg">
                 {isAuthenticated ? (
                   <Link to="/dashboard">
@@ -237,7 +237,7 @@ function Landing() {
             <p className="mt-4 text-xs text-muted-foreground">Free. Set up in about two minutes.</p>
           </div>
 
-          <div className="justify-self-center">
+          <div className="w-full min-w-0 justify-self-center">
             <ExamplePhone />
           </div>
         </section>
@@ -295,7 +295,7 @@ function Landing() {
           className="mx-auto w-full max-w-6xl scroll-mt-16 px-5 py-16"
           aria-labelledby="example-heading"
         >
-          <div className="grid gap-10 lg:grid-cols-2 lg:items-center">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-2 lg:items-center">
             <div>
               <h2 id="example-heading" className="font-display text-2xl font-semibold sm:text-3xl">
                 This is what people see
@@ -310,7 +310,7 @@ function Landing() {
                 <li>• Large, comfortable touch targets</li>
               </ul>
             </div>
-            <div className="justify-self-center">
+            <div className="w-full min-w-0 justify-self-center">
               <ExamplePhone />
             </div>
           </div>

@@ -83,10 +83,10 @@ export function EmbedLinks({
                   target="_blank"
                   rel="noopener noreferrer nofollow"
                   onClick={() => onLinkClick?.(link)}
-                  className={`${base} px-3 py-2`}
+                  className={`${base} min-h-11 max-w-full px-3 py-2.5`}
                 >
                   <Icon className="size-4 text-primary" aria-hidden="true" />
-                  <span className="max-w-[10rem] truncate text-sm font-medium">{link.title}</span>
+                  <span className="max-w-[min(10rem,55vw)] truncate text-sm font-medium">{link.title}</span>
                 </a>
               </li>
             );
@@ -95,7 +95,7 @@ export function EmbedLinks({
       )}
 
       {layout === "grid" && (
-        <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+        <ul className="grid grid-cols-2 gap-2 min-[420px]:grid-cols-3">
           {links.map((link) => {
             const Icon = platformIcon(link.platform);
             return (
@@ -105,7 +105,7 @@ export function EmbedLinks({
                   target="_blank"
                   rel="noopener noreferrer nofollow"
                   onClick={() => onLinkClick?.(link)}
-                  className={`${base} aspect-square w-full flex-col justify-center gap-1.5 p-2 text-center`}
+                  className={`${base} min-h-24 w-full flex-col justify-center gap-1.5 p-2 text-center`}
                 >
                   <Icon className="size-5 text-primary" aria-hidden="true" />
                   <span className="w-full truncate text-xs font-medium">{link.title}</span>
