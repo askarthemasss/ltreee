@@ -224,6 +224,24 @@ try {
       assert.match(html, /<meta[^>]+name="robots"[^>]+content="noindex, nofollow"/);
       assert.doesNotMatch(html, /<meta[^>]+name="robots"[^>]+content="index,/);
     }
+    const configuredSitemap = await fetcher(origin + "/sitemap.xml");
+    assert.equal(configuredSitemap.status, 200);
+    assert.equal(configuredSitemap.headers.get("x-sitemap-mode"), "profiles");
+    assert.match(await configuredSitemap.text(), /<loc>https:\/\/ltreee\.app\/developers<\/loc>/);
+    delete process.env.SUPABASE_URL;
+    delete process.env.SUPABASE_PUBLISHABLE_KEY;
+    try {
+      const fallback = await fetcher(origin + "/sitemap.xml");
+      assert.equal(fallback.status, 200);
+      assert.match(fallback.headers.get("content-type"), /application\/xml/);
+      assert.equal(fallback.headers.get("x-sitemap-mode"), "static");
+      const xml = await fallback.text();
+      assert.match(xml, /<loc>https:\/\/ltreee\.app\/developers<\/loc>/);
+      assert.doesNotMatch(xml, /\/(?:dashboard|private|settings|auth)<\/loc>/);
+      assert.deepEqual(unexpected, []);
+    } finally {
+      Object.assign(process.env, env);
+    }
     const missing = await fetcher(origin + "/fixture-unknown-user");
     assert.equal(missing.status, 404);
     await missing.body?.cancel();
