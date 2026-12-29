@@ -26,6 +26,7 @@ export const RESERVED_USERNAMES = [
   "embed",
   "arena",
   "leaderboard",
+  "mcp",
   "developers",
   "examples",
   "reset-password",

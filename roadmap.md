@@ -5,7 +5,7 @@
 - [x] Minimal stars + node/edge constellation background
 - [x] Node-and-edge styling for public profile links
 - [x] Remove AI assistant nav + footer links
-- [x] Remove the /connect page and its unused MCP integration
+- [x] Restore the OAuth-secured MCP server with profile, link, Arena, leaderboard and embed tools
 - [x] Trim /examples to a single example
 - [x] Update site URL/robots; publish pending
 - [x] Landing headline copy updated

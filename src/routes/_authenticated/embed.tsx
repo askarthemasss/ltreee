@@ -8,6 +8,8 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
 import { useLinks, useProfile } from "@/hooks/useLTReee";
+import { useWebMCP } from "use-webmcp-tool";
+import { runWebMCPTool } from "@/lib/webmcp-telemetry";
 import { PUBLIC_SITE_ORIGIN } from "@/lib/site-url";
 import {
   EMBED_LAYOUTS,
@@ -90,6 +92,21 @@ function EmbedBuilderPage() {
     ? "border:0;overflow:hidden;max-width:100%"
     : "border:0;overflow:hidden;max-width:100%";
   const snippet = `<iframe src="${embedUrl}" title="My links" width="${finalWidth}" height="${finalHeight}" style="${style}" loading="lazy"></iframe>`;
+
+  useWebMCP({
+    name: "get_current_embed_code",
+    description: "Return the iframe code currently shown in the LTReee embed builder.",
+    inputSchema: { type: "object", properties: {}, additionalProperties: false },
+    annotations: { readOnlyHint: true, untrustedContentHint: true },
+    enabled: Boolean(profile),
+    pending: profileQuery.isLoading || linksQuery.isLoading,
+    execute: () =>
+      runWebMCPTool("get_current_embed_code", () => {
+        if (!profile) throw new Error("Create your LTReee page first.");
+        if (!embedUrl) throw new Error("The embed is not ready yet.");
+        return snippet;
+      }),
+  });
 
   function move(id: string, delta: number) {
     setOrder((prev) => {

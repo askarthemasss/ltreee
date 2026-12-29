@@ -25,6 +25,8 @@ import { getArenaStats, type ArenaStats } from "@/lib/arena-stats.functions";
 import { profileUrl } from "@/lib/site-url";
 import { ownerQueryKey } from "@/lib/owner-query";
 import { useOwnerId } from "@/hooks/useOwnerId";
+import { useWebMCP } from "use-webmcp-tool";
+import { runWebMCPTool } from "@/lib/webmcp-telemetry";
 
 export const Route = createFileRoute("/_authenticated/arena")({
   head: () => ({
@@ -57,6 +59,26 @@ function ArenaEditorPage() {
   );
 
   const projects = projectsQuery.data ?? [];
+
+  useWebMCP({
+    name: "list_arena_projects",
+    description: "List the Arena projects currently shown on this page.",
+    inputSchema: { type: "object", properties: {}, additionalProperties: false },
+    annotations: { readOnlyHint: true, untrustedContentHint: true },
+    enabled: Boolean(profile),
+    pending: projectsQuery.isLoading,
+    execute: () =>
+      runWebMCPTool("list_arena_projects", () => {
+        if (projectsQuery.isLoading) return "Projects are still loading.";
+        if (projects.length === 0) return "No Arena projects shown.";
+        return projects
+          .map(
+            (project) =>
+              `${project.id}: ${project.title}${project.is_visible ? "" : " (hidden)"}${project.on_leaderboard ? " (on leaderboard)" : ""}`,
+          )
+          .join("\n");
+      }),
+  });
 
   function move(index: number, direction: -1 | 1) {
     if (mutations.reorder.isPending) return;

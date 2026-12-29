@@ -1,8 +1,10 @@
 import { platformIcon } from "@/lib/platforms";
 import { prettyUrl } from "@/lib/validation";
+import { embedHeight } from "@/lib/embed";
+import type { EmbedLayout, EmbedTheme } from "@/lib/embed";
 
-export type EmbedLayout = "vertical" | "horizontal" | "grid" | "icons";
-export type EmbedTheme = "dark" | "light" | "transparent";
+export { embedHeight } from "@/lib/embed";
+export type { EmbedLayout, EmbedTheme } from "@/lib/embed";
 
 export const EMBED_LAYOUTS: { id: EmbedLayout; label: string; hint: string }[] = [
   { id: "vertical", label: "Vertical", hint: "Stacked buttons, great for sidebars" },
@@ -18,15 +20,6 @@ export const EMBED_THEMES: { id: EmbedTheme; label: string }[] = [
 ];
 
 export type EmbedLink = { id: string; title: string; url: string; platform: string };
-
-/** Suggested iframe height in px for a layout and link count. */
-export function embedHeight(layout: EmbedLayout, count: number): number {
-  const n = Math.max(count, 1);
-  if (layout === "vertical") return 24 + n * 56;
-  if (layout === "grid") return 24 + Math.ceil(n / 3) * 104;
-  if (layout === "icons") return 72;
-  return 96;
-}
 
 export function EmbedLinks({
   links,

@@ -17,6 +17,7 @@ LTReee is a link-in-bio platform for people who build things. Every account gets
 - **Embeddable widget** at `/embed/:username` with configurable layouts and themes.
 - **Analytics** record embed views, link clicks, project views, and demo/repo clicks when tracking requests succeed; network failures, blocked scripts or retries can affect counts.
 - **Public leaderboard** with per-project upvotes and downvotes.
+- **Agent integrations** at `/mcp` with OAuth-protected profile, link, Arena, leaderboard and embed-code tools; browser-local tools are also available on the Arena and embed screens.
 - **AI-assisted SEO** for profile titles and descriptions.
 - **Private storage** for avatars and project covers. Public media endpoints check the currently published profile before serving and set cache headers; previously cached media can remain visible until caches expire (max-age 300 seconds with stale-while-revalidate up to 86400 seconds).
 - **SEO-ready** metadata, structured data, sitemap, and `noindex` on private pages.
@@ -151,6 +152,7 @@ src/
   integrations/
     supabase/          Browser/admin clients and auth middleware
   lib/                 Server functions, validation, domain helpers
+  lib/mcp/             OAuth-secured MCP server and tool definitions
   routes/              File-based routes
   styles.css           Tailwind entry point and theme tokens
 supabase/migrations/   Core schema and RLS

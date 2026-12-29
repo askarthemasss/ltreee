@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
+import { oauthReturnPath } from "@/lib/oauth-return-path";
 
 const AUTH_REDIRECT_KEY = "ltreee-auth-redirect";
 
@@ -42,8 +43,8 @@ function AuthPage() {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
 
-  // Only same-origin relative paths may be used as a post-login destination.
-  const safeNext = next && /^\/(?!\/)/.test(next) ? next : null;
+  // Validate the decoded destination once; reject external and malformed paths.
+  const safeNext = next ? oauthReturnPath(next) : null;
 
   function goNext() {
     if (safeNext) {

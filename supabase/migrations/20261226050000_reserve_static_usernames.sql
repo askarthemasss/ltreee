@@ -9,7 +9,7 @@ BEGIN
     'login','signup','dashboard','settings','api','admin','auth','about','pricing',
     'terms','privacy','help','support','explore','new','me','root','static','assets',
     'public','robots','sitemap','embed',
-    'arena','leaderboard','developers','examples','reset-password','private','analytics',
+    'arena','leaderboard','mcp','developers','examples','reset-password','private','analytics',
     'free-link-in-bio','instagram-bio-link','link-in-bio','linktree-alternative'
   ) THEN
     RAISE EXCEPTION 'That username is reserved' USING ERRCODE = '23514';

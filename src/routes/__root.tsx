@@ -15,6 +15,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { StarBackground } from "@/components/StarBackground";
 import { supabase } from "@/integrations/supabase/client";
 import { isOwnerBoundary, OWNER_QUERY_PREFIX } from "@/lib/owner-query";
+import { oauthReturnPath } from "@/lib/oauth-return-path";
 
 function NotFoundComponent() {
   return (
@@ -164,14 +165,15 @@ function RootComponent() {
       if (cancelled || redirecting || window.location.pathname !== "/") return;
 
       const destination = sessionStorage.getItem("ltreee-auth-redirect");
-      if (!destination || !/^\/(?!\/)/.test(destination)) return;
+      if (!destination) return;
+      const safeDestination = oauthReturnPath(destination);
 
       const { data } = await supabase.auth.getUser();
       if (cancelled || redirecting || !data.user) return;
 
       redirecting = true;
       sessionStorage.removeItem("ltreee-auth-redirect");
-      void router.navigate({ href: destination, replace: true });
+      void router.navigate({ href: safeDestination, replace: true });
     }
 
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
