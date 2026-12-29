@@ -1,7 +1,11 @@
 /** Only public connection settings may cross the server/browser build boundary. */
-export function publicBuildEnv(env: Record<string, string | undefined>) {
-  const url = env["VITE_SUPABASE_URL"] || env["SUPABASE_URL"];
-  const key = env["VITE_SUPABASE_PUBLISHABLE_KEY"] || env["SUPABASE_PUBLISHABLE_KEY"];
+export function publicBuildEnv(
+  env: Record<string, string | undefined>,
+  fallback?: { url: string; key: string },
+) {
+  const url = env["VITE_SUPABASE_URL"] || env["SUPABASE_URL"] || fallback?.url;
+  const key =
+    env["VITE_SUPABASE_PUBLISHABLE_KEY"] || env["SUPABASE_PUBLISHABLE_KEY"] || fallback?.key;
   if (!url || !key) {
     throw new Error("Missing public Cloud connection settings at build time.");
   }
