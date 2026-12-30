@@ -173,6 +173,7 @@
 
   html {
     color-scheme: light;
+    overflow-x: clip;
   }
 
   body {
@@ -180,7 +181,11 @@
     color: var(--color-foreground);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+    max-width: 100%;
   }
+
+  img, video, svg, canvas { max-width: 100%; }
 
   h1, h2, h3, h4 {
     font-family: var(--font-display);
@@ -410,9 +415,11 @@
   to { stroke-dashoffset: -200; }
 }
 
+@media (max-width: 1023px) {
+  .space-orbit { display: none; }
+}
 @media (max-width: 767px) {
   .arena-constellation > article:nth-of-type(3n + 2) { margin-top: 0; }
-  .space-orbit { display: none; }
 }
 
 /* Hide the hosting-injected "Edit with Lovable" badge. It is not part of

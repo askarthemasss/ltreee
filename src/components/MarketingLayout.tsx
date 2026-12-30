@@ -10,11 +10,11 @@ export function MarketingLayout({ children }: { children: ReactNode }) {
   const { isAuthenticated } = useSession();
 
   return (
-    <div className="min-h-screen">
-      <header className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-5 py-6">
+    <div className="min-h-dvh overflow-x-clip">
+      <header className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-4 sm:px-5 sm:py-6">
         <Link
           to="/"
-          className="flex shrink-0 items-center gap-2 font-display text-lg font-semibold"
+          className="flex min-h-11 shrink-0 items-center gap-2 font-display text-lg font-semibold"
         >
           <span className="grid size-8 place-items-center rounded-full border border-primary/40 text-primary">
             <span className="size-2 rounded-full bg-primary" />
@@ -35,7 +35,7 @@ export function MarketingLayout({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-3xl px-5 pb-12">{children}</main>
+      <main className="mx-auto w-full min-w-0 max-w-3xl px-4 pb-12 sm:px-5">{children}</main>
 
       <section className="mx-auto w-full max-w-3xl px-5 pb-16">
         <div className="rounded-3xl glass-strong px-6 py-10 text-center">
@@ -70,22 +70,22 @@ export function MarketingFooter() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p>© {new Date().getFullYear()} LTReee</p>
         <nav aria-label="Footer" className="flex flex-wrap items-center gap-4">
-          <Link to="/link-in-bio" className="hover:text-foreground">
+          <Link to="/link-in-bio" className="inline-flex min-h-11 items-center hover:text-foreground">
             What is a link in bio
           </Link>
-          <Link to="/free-link-in-bio" className="hover:text-foreground">
+          <Link to="/free-link-in-bio" className="inline-flex min-h-11 items-center hover:text-foreground">
             Free link in bio
           </Link>
-          <Link to="/instagram-bio-link" className="hover:text-foreground">
+          <Link to="/instagram-bio-link" className="inline-flex min-h-11 items-center hover:text-foreground">
             Instagram bio link
           </Link>
-          <Link to="/linktree-alternative" className="hover:text-foreground">
+          <Link to="/linktree-alternative" className="inline-flex min-h-11 items-center hover:text-foreground">
             Linktree alternative
           </Link>
-          <Link to="/developers" className="hover:text-foreground">
+          <Link to="/developers" className="inline-flex min-h-11 items-center hover:text-foreground">
             For developers
           </Link>
-          <Link to="/examples" className="hover:text-foreground">
+          <Link to="/examples" className="inline-flex min-h-11 items-center hover:text-foreground">
             Examples
           </Link>
         </nav>

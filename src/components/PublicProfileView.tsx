@@ -47,7 +47,7 @@ function CopyLinkButton({ url }: { url: string }) {
       type="button"
       size="icon"
       variant="ghost"
-      className="size-7 text-muted-foreground transition-colors hover:text-primary hover:opacity-100 group-hover:opacity-100"
+      className="size-11 shrink-0 -my-1 text-muted-foreground transition-colors hover:text-primary hover:opacity-100 group-hover:opacity-100"
       aria-label={copied ? "Copied" : "Copy link"}
       onClick={async (e) => {
         e.preventDefault();
@@ -123,20 +123,20 @@ export function PublicProfileView({
           >
             {profile.display_name || `@${profile.username}`}
           </NameHeading>
-          <p className="mt-1 text-sm text-muted-foreground">@{profile.username}</p>
+          <p className="mt-1 max-w-full break-all text-sm text-muted-foreground">@{profile.username}</p>
 
           {profile.bio ? (
             <p
-              className={`mt-4 text-balance leading-relaxed text-muted-foreground ${compact ? "text-xs" : "text-sm sm:text-base"}`}
+              className={`mt-4 max-w-full break-words [overflow-wrap:anywhere] text-balance leading-relaxed text-muted-foreground ${compact ? "text-xs" : "text-sm sm:text-base"}`}
             >
               {profile.bio}
             </p>
           ) : null}
 
           {profile.location ? (
-            <p className="mt-3 inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-              <MapPin className="size-3.5" aria-hidden="true" />
-              {profile.location}
+            <p className="mt-3 inline-flex max-w-full items-center gap-1.5 text-center text-xs text-muted-foreground">
+              <MapPin className="size-3.5 shrink-0" aria-hidden="true" />
+              <span className="min-w-0 break-words">{profile.location}</span>
             </p>
           ) : null}
 
@@ -175,7 +175,7 @@ export function PublicProfileView({
                   <Phone className="size-3.5 text-primary" aria-hidden="true" />
                   <a
                     href={`tel:${profile.phone.replace(/[^0-9+]/g, "")}`}
-                    className="font-medium underline-offset-4 hover:text-primary hover:underline"
+                    className="min-w-0 break-all font-medium underline-offset-4 hover:text-primary hover:underline"
                   >
                     {profile.phone}
                   </a>
@@ -264,7 +264,7 @@ export function PublicProfileView({
           <footer className="mt-12 text-center">
             <a
               href="/"
-              className="text-xs text-muted-foreground underline-offset-4 transition-colors hover:text-primary hover:underline"
+              className="inline-flex min-h-11 items-center px-3 text-xs text-muted-foreground underline-offset-4 transition-colors hover:text-primary hover:underline"
             >
               Create your LTReee
             </a>

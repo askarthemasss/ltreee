@@ -183,7 +183,7 @@ export function LinkManager({
                     <p className="truncate text-xs text-muted-foreground">{prettyUrl(link.url)}</p>
                   </div>
                 </div>
-                <div className="flex w-full shrink-0 items-center justify-end gap-0.5 sm:w-auto">
+                <div className="flex w-full flex-wrap items-center justify-end gap-1 sm:w-auto">
                   <Button
                     size="icon"
                     variant="ghost"

@@ -36,7 +36,7 @@ export function LeaderboardCard({ entry, rank, myVote, isOwner, pending, onVote 
           aria-pressed={myVote === 1}
           disabled={voteDisabled}
           onClick={() => onVote(1)}
-          className={cn("size-9 rounded-xl", myVote === 1 && "text-primary hover:text-primary")}
+          className={cn("size-11 rounded-xl", myVote === 1 && "text-primary hover:text-primary")}
         >
           <ArrowBigUp
             className={cn("size-6 transition-transform", myVote === 1 && "fill-primary")}
@@ -59,7 +59,7 @@ export function LeaderboardCard({ entry, rank, myVote, isOwner, pending, onVote 
           aria-pressed={myVote === -1}
           disabled={voteDisabled}
           onClick={() => onVote(-1)}
-          className={cn("size-9 rounded-xl", myVote === -1 && "text-primary hover:text-primary")}
+          className={cn("size-11 rounded-xl", myVote === -1 && "text-primary hover:text-primary")}
         >
           <ArrowBigDown
             className={cn("size-6 transition-transform", myVote === -1 && "fill-primary")}
@@ -72,8 +72,8 @@ export function LeaderboardCard({ entry, rank, myVote, isOwner, pending, onVote 
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="text-xs text-muted-foreground">#{rank}</p>
-            <h3 className="mt-0.5 truncate font-display text-lg font-semibold">{entry.title}</h3>
-            <p className="mt-0.5 text-xs text-muted-foreground">
+            <h3 title={entry.title} className="mt-0.5 truncate font-display text-lg font-semibold">{entry.title}</h3>
+            <p className="mt-0.5 truncate text-xs text-muted-foreground">
               by{" "}
               <Link
                 to="/$username"
@@ -95,7 +95,7 @@ export function LeaderboardCard({ entry, rank, myVote, isOwner, pending, onVote 
         </div>
 
         {entry.description ? (
-          <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">{entry.description}</p>
+          <p className="mt-2 line-clamp-2 break-words [overflow-wrap:anywhere] text-sm text-muted-foreground">{entry.description}</p>
         ) : null}
 
         {entry.tags.length > 0 ? (
@@ -103,7 +103,7 @@ export function LeaderboardCard({ entry, rank, myVote, isOwner, pending, onVote 
             {entry.tags.slice(0, 5).map((tag) => (
               <li
                 key={tag}
-                className="rounded-full bg-secondary px-2 py-0.5 text-[0.65rem] text-muted-foreground"
+                className="max-w-full truncate rounded-full bg-secondary px-2 py-0.5 text-[0.65rem] text-muted-foreground"
               >
                 {tag}
               </li>

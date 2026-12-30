@@ -338,7 +338,7 @@ function AccountSettings({ profile }: { profile: Profile }) {
           Account & settings
         </h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          Signed in as <span className="text-foreground">{session.data?.email ?? "—"}</span>
+          Signed in as <span className="break-all text-foreground">{session.data?.email ?? "—"}</span>
         </p>
       </div>
 

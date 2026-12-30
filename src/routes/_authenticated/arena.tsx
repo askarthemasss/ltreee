@@ -205,8 +205,8 @@ function ArenaEditorPage() {
               className="flex flex-col gap-3 rounded-2xl glass p-4 sm:flex-row sm:items-center"
             >
               <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2">
-                  <p className="truncate font-medium">{project.title}</p>
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="min-w-0 flex-1 truncate font-medium">{project.title}</p>
                   {!project.is_visible ? (
                     <span className="shrink-0 rounded-full bg-secondary px-2 py-0.5 text-[0.65rem] text-muted-foreground">
                       Hidden
