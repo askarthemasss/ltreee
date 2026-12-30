@@ -1,27 +1,27 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { MarketingLayout } from "@/components/MarketingLayout";
 
-const TITLE = "How to Add a Link in Your Instagram Bio (2026) | LTReee";
+const TITLE = "How to Add a Link to Your Instagram Bio (2026 Guide) | LTReee";
 const DESCRIPTION =
-  "Step-by-step: add a clickable link to your Instagram bio, and use one link in bio page for Instagram, TikTok and YouTube so every link stays in one place.";
+  "Add a clickable Instagram bio link: open your profile, tap Edit profile → Links → Add external link, paste your URL, and save. Use LTReee to share multiple links.";
 const URL = "https://ltreee.app/instagram-bio-link";
 
 const STEPS = [
   {
-    name: "Create your link page",
-    text: "Sign up free on LTReee, claim your username and add every link you want people to reach.",
+    name: "Open your Instagram profile",
+    text: "Open the Instagram app and tap your profile picture in the bottom-right corner to go to your profile.",
   },
   {
-    name: "Copy your link",
-    text: "Your page lives at ltreee.app/yourname. Copy it from your dashboard with one tap.",
+    name: "Tap Edit profile",
+    text: "Tap Edit profile near the top of your profile.",
   },
   {
-    name: "Open Instagram and edit your profile",
-    text: "Go to your profile, tap Edit profile, then tap Links and choose Add external link.",
+    name: "Add an external link",
+    text: "Tap Links, then tap Add external link. On some versions, the button is called Add link.",
   },
   {
-    name: "Paste and save",
-    text: "Paste your LTReee URL, give it a short title such as 'All my links', and save.",
+    name: "Paste your URL and save",
+    text: "Paste the full URL, including https://, add a clear title if prompted, then tap Done and go back to save your changes.",
   },
 ];
 
@@ -93,17 +93,21 @@ function InstagramBioLinkPage() {
     <MarketingLayout>
       <article className="max-w-none">
         <h1 className="text-balance font-display text-3xl font-semibold sm:text-4xl">
-          How to add a link in your Instagram bio
+          How to add a link to your Instagram bio
         </h1>
         <p className="mt-5 text-base leading-relaxed text-muted-foreground">
-          Instagram gives you a small number of link slots in your profile, and nothing clickable in
-          captions. The usual fix is one link in bio page that holds everything else — your shop,
-          your latest video, your portfolio, your newsletter — so you never have to swap the link
-          again.
+          <strong className="text-foreground">Quick answer:</strong> open your Instagram profile,
+          tap <strong className="text-foreground">Edit profile → Links → Add external link</strong>,
+          paste your URL, and tap <strong className="text-foreground">Done</strong>. Your link will
+          appear on your profile.
+        </p>
+        <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
+          These steps are for the Instagram app on iPhone and Android. Button names can vary
+          slightly by app version.
         </p>
 
         <h2 className="mt-10 font-display text-2xl font-semibold">Step by step</h2>
-        <ol className="mt-4 space-y-3 text-sm leading-relaxed text-muted-foreground">
+        <ol className="mt-4 space-y-4 text-sm leading-relaxed text-muted-foreground">
           {STEPS.map((s, i) => (
             <li key={s.name}>
               <strong className="text-foreground">
@@ -115,23 +119,91 @@ function InstagramBioLinkPage() {
         </ol>
 
         <h2 className="mt-10 font-display text-2xl font-semibold">
+          How to share several links with one bio link
+        </h2>
+        <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
+          Instagram currently supports up to five website links on a profile. If you want one
+          easy-to-remember address for your shop, latest video, portfolio and newsletter, create a
+          free LTReee page instead. Your page lives at <code>ltreee.app/yourname</code>.
+        </p>
+        <ol className="mt-4 space-y-3 text-sm leading-relaxed text-muted-foreground">
+          <li>
+            <strong className="text-foreground">1. Create your page.</strong> Sign up free, choose
+            your username and add the destinations you want people to reach.
+          </li>
+          <li>
+            <strong className="text-foreground">2. Put the important link first.</strong> Reorder
+            your links in the dashboard so visitors see your current priority immediately.
+          </li>
+          <li>
+            <strong className="text-foreground">3. Copy your page address.</strong> Paste your full
+            LTReee URL into Instagram using the steps above. Update the page later without changing
+            the link in your bio.
+          </li>
+        </ol>
+
+        <h2 className="mt-10 font-display text-2xl font-semibold">Troubleshooting</h2>
+        <div className="mt-4 space-y-5 text-sm leading-relaxed text-muted-foreground">
+          <section>
+            <h3 className="font-display text-lg font-semibold text-foreground">
+              I don’t see Links or Add external link
+            </h3>
+            <p className="mt-2">
+              Update Instagram and edit your profile in the iPhone or Android app. If you see Add
+              link instead of Add external link, use that option; the wording differs between
+              versions.
+            </p>
+          </section>
+          <section>
+            <h3 className="font-display text-lg font-semibold text-foreground">
+              My link will not save
+            </h3>
+            <p className="mt-2">
+              Paste a complete URL, including <code>https://</code>, and remove any spaces. Tap
+              Done, then return to your profile to check that the link is listed.
+            </p>
+          </section>
+          <section>
+            <h3 className="font-display text-lg font-semibold text-foreground">
+              My link opens the wrong page
+            </h3>
+            <p className="mt-2">
+              Open the URL in a browser first to check it. For an LTReee page, make sure the profile
+              is published and copy the full <code>ltreee.app/yourname</code> address from your
+              dashboard.
+            </p>
+          </section>
+          <section>
+            <h3 className="font-display text-lg font-semibold text-foreground">
+              Can people see my website link?
+            </h3>
+            <p className="mt-2">
+              Yes. Instagram says website links on your profile are visible to anyone, on or off
+              Instagram. Only share contact details and other information that you intend to make
+              public.
+            </p>
+          </section>
+        </div>
+
+        <h2 className="mt-10 font-display text-2xl font-semibold">What to put on your link page</h2>
+        <ul className="mt-4 space-y-2 text-sm leading-relaxed text-muted-foreground">
+          <li>• Put your most important destination first.</li>
+          <li>• Use clear titles such as "Shop", "Latest video" or "Book a call".</li>
+          <li>• Add a short introduction so visitors know they are in the right place.</li>
+          <li>• Share contact details only if you want them public; they are off by default.</li>
+        </ul>
+
+        <h2 className="mt-10 font-display text-2xl font-semibold">
           Use the same link on TikTok, YouTube and X
         </h2>
         <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-          The page is just a URL, so it drops into a TikTok bio, a YouTube channel description, an X
-          profile, a LinkedIn contact field or an email signature. Change a destination once in your
-          dashboard and every platform is updated at the same moment.
+          Your LTReee page is a URL, so you can also use it in a TikTok bio, a YouTube channel
+          description, an X profile, a LinkedIn contact field or an email signature. Change a
+          destination once in your dashboard and every place you shared the page points to the
+          updated content.
         </p>
 
-        <h2 className="mt-10 font-display text-2xl font-semibold">What to put on the page</h2>
-        <ul className="mt-4 space-y-2 text-sm leading-relaxed text-muted-foreground">
-          <li>• The one thing you are promoting right now, at the very top.</li>
-          <li>• Three to seven links total — long lists get ignored.</li>
-          <li>• Plain titles: "Shop", "Latest video", "Book a call".</li>
-          <li>• Contact details only if you want them public; they are off by default.</li>
-        </ul>
-
-        <h2 className="mt-10 font-display text-2xl font-semibold">Is it free?</h2>
+        <h2 className="mt-10 font-display text-2xl font-semibold">Is LTReee free?</h2>
         <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
           Yes — see what is included on the{" "}
           <Link to="/free-link-in-bio" className="text-primary underline-offset-4 hover:underline">
