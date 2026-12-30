@@ -1,5 +1,17 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, Link2, Pencil, Share2, Sparkles, Trophy } from "lucide-react";
+import { useState } from "react";
+import {
+  ArrowRight,
+  Bot,
+  Check,
+  Copy,
+  Link2,
+  Pencil,
+  Share2,
+  ShieldCheck,
+  Sparkles,
+  Trophy,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PhoneFrame } from "@/components/PhoneFrame";
 import { PublicProfileView } from "@/components/PublicProfileView";
@@ -11,6 +23,7 @@ const TITLE = "LTReee — Free Link-in-Bio & Developer Project Showcase";
 const DESCRIPTION =
   "Create a shareable link-in-bio page for your socials, projects, portfolio and contact links, with a developer showcase and link analytics.";
 const URL = "https://ltreee.app/";
+const MCP_URL = "https://ltreee.app/mcp";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -164,6 +177,16 @@ function ExamplePhone() {
 
 function Landing() {
   const { isAuthenticated } = useSession();
+  const [copyStatus, setCopyStatus] = useState("");
+
+  async function copyMcpAddress() {
+    try {
+      await navigator.clipboard.writeText(MCP_URL);
+      setCopyStatus("MCP address copied.");
+    } catch {
+      setCopyStatus("Could not copy. Select the address above and copy it manually.");
+    }
+  }
 
   return (
     <div className="min-h-screen">
@@ -268,6 +291,70 @@ function Landing() {
               />
             </span>
           </Link>
+        </section>
+
+        <section
+          id="mcp"
+          className="mx-auto w-full max-w-6xl scroll-mt-8 px-5 pt-8 pb-4"
+          aria-labelledby="mcp-heading"
+        >
+          <div className="grid gap-8 rounded-3xl glass-strong p-6 sm:p-8 lg:grid-cols-2 lg:gap-12">
+            <div className="min-w-0">
+              <p className="inline-flex items-center gap-2 text-xs font-medium uppercase tracking-widest text-muted-foreground">
+                <Bot className="size-4 text-primary" aria-hidden="true" />
+                AI & agents · MCP integration
+              </p>
+              <h2
+                id="mcp-heading"
+                className="mt-4 text-balance font-display text-2xl font-semibold sm:text-3xl"
+              >
+                Your LTReee, connected to your AI tools
+              </h2>
+              <p className="mt-4 text-sm leading-relaxed text-muted-foreground sm:text-base">
+                MCP (Model Context Protocol) lets compatible AI assistants work with LTReee on your
+                behalf. Connect once, then use 13 tools to manage your profile and links, create and
+                edit Arena projects, explore and vote on the leaderboard, and generate embed code.
+              </p>
+              <p className="mt-5 flex items-start gap-2 text-sm text-muted-foreground">
+                <ShieldCheck className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
+                Sign in and approve access with OAuth. Account changes use your permissions; you
+                never need to share your password with an assistant.
+              </p>
+            </div>
+            <div className="min-w-0 rounded-2xl border border-border bg-background/60 p-5 sm:p-6">
+              <h3 className="text-base font-semibold">Connect in three steps</h3>
+              <ol className="mt-4 list-decimal space-y-3 pl-5 text-sm leading-relaxed text-muted-foreground">
+                <li>
+                  Open the integrations or MCP settings in an AI tool that supports remote MCP
+                  servers with OAuth.
+                </li>
+                <li>Add LTReee using the server address below.</li>
+                <li>Sign in to LTReee and review the access request before approving.</li>
+              </ol>
+              <p className="mt-5 text-xs font-medium text-muted-foreground">MCP server address</p>
+              <div className="mt-2 flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center">
+                <code className="min-w-0 flex-1 select-all break-all rounded-lg border border-border bg-secondary/50 px-3 py-3 text-sm">
+                  {MCP_URL}
+                </code>
+                <Button variant="secondary" className="shrink-0" onClick={copyMcpAddress}>
+                  {copyStatus === "MCP address copied." ? (
+                    <Check className="size-4" aria-hidden="true" />
+                  ) : (
+                    <Copy className="size-4" aria-hidden="true" />
+                  )}
+                  Copy MCP address
+                </Button>
+              </div>
+              <p role="status" className="mt-2 min-h-5 text-xs text-muted-foreground">
+                {copyStatus}
+              </p>
+              <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
+                Setup labels vary by AI tool. This address is for an MCP connection, not a page to
+                open in your browser. Embed code is generated from the options you provide; it does
+                not read unsaved settings in the embed builder.
+              </p>
+            </div>
+          </div>
         </section>
 
         <section className="mx-auto w-full max-w-6xl px-5 py-16" aria-labelledby="how">
