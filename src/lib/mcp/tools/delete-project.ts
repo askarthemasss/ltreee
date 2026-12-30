@@ -1,4 +1,4 @@
-import { defineTool } from "@lovable.dev/mcp-js";
+import { defineTool } from "../define-tool";
 import { z } from "zod";
 import { currentProfile, errorResult, jsonResult, notAuthed, toProjectJson } from "./shared";
 
@@ -8,6 +8,7 @@ export default defineTool({
   description:
     "Permanently remove one of the signed-in user's projects from the Developer Arena and leaderboard.",
   inputSchema: { id: z.string().uuid().describe("Project id from list_projects.") },
+  examples: [{ id: "00000000-0000-4000-8000-000000000000" }],
   annotations: {
     readOnlyHint: false,
     destructiveHint: true,

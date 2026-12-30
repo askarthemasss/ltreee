@@ -1,4 +1,4 @@
-import { defineTool } from "@lovable.dev/mcp-js";
+import { defineTool } from "../define-tool";
 import { z } from "zod";
 import { detectPlatform } from "@/lib/platforms";
 import { normalizeUrl } from "@/lib/validation";
@@ -17,6 +17,7 @@ export default defineTool({
       .optional()
       .describe("Keep the link visible only to the signed-in owner."),
   },
+  examples: [{ title: "GitHub", url: "https://github.com/you" }],
   annotations: {
     readOnlyHint: false,
     destructiveHint: false,

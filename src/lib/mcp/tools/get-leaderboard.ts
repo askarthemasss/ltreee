@@ -1,4 +1,4 @@
-import { defineTool } from "@lovable.dev/mcp-js";
+import { defineTool } from "../define-tool";
 import { rankLeaderboard, type LeaderboardRow } from "@/lib/leaderboard-data";
 import { currentProfile, errorResult, jsonResult, notAuthed } from "./shared";
 

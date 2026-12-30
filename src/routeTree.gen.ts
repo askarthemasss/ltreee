@@ -31,6 +31,7 @@ import { Route as AuthenticatedEmbedRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedPrivateRouteImport } from './routes/_authenticated/private'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as EmbedUsernameRouteImport } from './routes/embed/$username'
+import { Route as OauthConsentRouteImport } from './routes/oauth_.consent'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
 import { Route as ApiPublicEmbedClickRouteImport } from './routes/api/public/embed-click'
 import { Route as ApiPublicEmbedTrackRouteImport } from './routes/api/public/embed-track'
@@ -149,6 +150,11 @@ const EmbedUsernameRoute = EmbedUsernameRouteImport.update({
   path: '/embed/$username',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OauthConsentRoute = OauthConsentRouteImport.update({
+  id: '/oauth_/consent',
+  path: '/oauth/consent',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DotlovableOauthConsentRoute = DotlovableOauthConsentRouteImport.update({
   id: '/.lovable/oauth/consent',
   path: '/.lovable/oauth/consent',
@@ -209,6 +215,7 @@ export interface FileRoutesByFullPath {
   '/private': typeof AuthenticatedPrivateRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/embed/$username': typeof EmbedUsernameRoute
+  '/oauth/consent': typeof OauthConsentRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/api/public/embed-click': typeof ApiPublicEmbedClickRoute
   '/api/public/embed-track': typeof ApiPublicEmbedTrackRoute
@@ -239,6 +246,7 @@ export interface FileRoutesByTo {
   '/private': typeof AuthenticatedPrivateRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/embed/$username': typeof EmbedUsernameRoute
+  '/oauth/consent': typeof OauthConsentRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/api/public/embed-click': typeof ApiPublicEmbedClickRoute
   '/api/public/embed-track': typeof ApiPublicEmbedTrackRoute
@@ -271,6 +279,7 @@ export interface FileRoutesById {
   '/_authenticated/private': typeof AuthenticatedPrivateRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/embed/$username': typeof EmbedUsernameRoute
+  '/oauth_/consent': typeof OauthConsentRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/api/public/embed-click': typeof ApiPublicEmbedClickRoute
   '/api/public/embed-track': typeof ApiPublicEmbedTrackRoute
@@ -303,6 +312,7 @@ export interface FileRouteTypes {
     | '/private'
     | '/settings'
     | '/embed/$username'
+    | '/oauth/consent'
     | '/.lovable/oauth/consent'
     | '/api/public/embed-click'
     | '/api/public/embed-track'
@@ -333,6 +343,7 @@ export interface FileRouteTypes {
     | '/private'
     | '/settings'
     | '/embed/$username'
+    | '/oauth/consent'
     | '/.lovable/oauth/consent'
     | '/api/public/embed-click'
     | '/api/public/embed-track'
@@ -364,6 +375,7 @@ export interface FileRouteTypes {
     | '/_authenticated/private'
     | '/_authenticated/settings'
     | '/embed/$username'
+    | '/oauth_/consent'
     | '/.lovable/oauth/consent'
     | '/api/public/embed-click'
     | '/api/public/embed-track'
@@ -390,6 +402,7 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   EmbedUsernameRoute: typeof EmbedUsernameRoute
+  OauthConsentRoute: typeof OauthConsentRoute
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
   ApiPublicEmbedClickRoute: typeof ApiPublicEmbedClickRoute
   ApiPublicEmbedTrackRoute: typeof ApiPublicEmbedTrackRoute
@@ -555,6 +568,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EmbedUsernameRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/oauth_/consent': {
+      id: '/oauth_/consent'
+      path: '/oauth/consent'
+      fullPath: '/oauth/consent'
+      preLoaderRoute: typeof OauthConsentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/.lovable/oauth/consent': {
       id: '/.lovable/oauth/consent'
       path: '/.lovable/oauth/consent'
@@ -646,6 +666,7 @@ const rootRouteChildren: RootRouteChildren = {
   Char91DotwellKnownChar93OauthProtectedResourceRoute:
     Char91DotwellKnownChar93OauthProtectedResourceRoute,
   EmbedUsernameRoute: EmbedUsernameRoute,
+  OauthConsentRoute: OauthConsentRoute,
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
   ApiPublicEmbedClickRoute: ApiPublicEmbedClickRoute,
   ApiPublicEmbedTrackRoute: ApiPublicEmbedTrackRoute,

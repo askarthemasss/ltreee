@@ -1,4 +1,4 @@
-import type { JsonValueInput, ToolContext } from "@lovable.dev/mcp-js";
+import type { JsonValue, ToolContext } from "../types";
 import type { Database } from "@/integrations/supabase/types";
 import { supabaseForUser } from "../supabase";
 
@@ -17,7 +17,7 @@ export function errorResult(message: string) {
   return { content: [{ type: "text" as const, text: message }], isError: true };
 }
 
-export function jsonResult(value: Record<string, JsonValueInput>) {
+export function jsonResult(value: Record<string, JsonValue>) {
   return {
     content: [{ type: "text" as const, text: JSON.stringify(value, null, 2) }],
     structuredContent: value,

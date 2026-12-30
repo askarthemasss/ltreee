@@ -1,5 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
-import type { ToolContext } from "@lovable.dev/mcp-js";
+import type { ToolContext } from "./types";
 import type { Database } from "@/integrations/supabase/types";
 
 type RuntimeGlobals = typeof globalThis & {

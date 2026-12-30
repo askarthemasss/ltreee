@@ -1,4 +1,4 @@
-import { defineTool } from "@lovable.dev/mcp-js";
+import { defineTool } from "../define-tool";
 import { currentProfile, errorResult, jsonResult, notAuthed, toLinkJson } from "./shared";
 
 export default defineTool({
