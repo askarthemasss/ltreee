@@ -43,6 +43,13 @@
       "when": 1798699420866,
       "tag": "0005_reserve_static_usernames",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798699651889,
+      "tag": "0006_protect_project_creation_dates",
+      "breakpoints": true
     }
   ]
 }
