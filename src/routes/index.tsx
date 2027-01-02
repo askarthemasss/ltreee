@@ -126,8 +126,8 @@ const GUIDES = [
   },
   {
     to: "/instagram-bio-link" as const,
-    title: "Add a link to your Instagram bio",
-    body: "Step by step for Instagram, and the same link for TikTok, YouTube and X.",
+    title: "Instagram bio link guide",
+    body: "Add a link on iPhone or Android, share multiple destinations, and fix common bio link problems.",
   },
   {
     to: "/linktree-alternative" as const,
@@ -213,7 +213,8 @@ function Landing() {
               </Button>
               <Button asChild size="sm" className="px-2.5 sm:px-4">
                 <Link to="/auth" search={{ mode: "signup" }}>
-                  <span className="sm:hidden">Create</span><span className="hidden sm:inline">Create your LTReee</span>
+                  <span className="sm:hidden">Create</span>
+                  <span className="hidden sm:inline">Create your LTReee</span>
                 </Link>
               </Button>
             </>

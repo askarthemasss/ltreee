@@ -1,9 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { MarketingLayout } from "@/components/MarketingLayout";
 
-const TITLE = "How to Add a Link to Your Instagram Bio (2026 Guide) | LTReee";
+const TITLE = "Instagram Bio Link: How to Add Links & Share More | LTReee";
 const DESCRIPTION =
-  "Add a clickable Instagram bio link: open your profile, tap Edit profile → Links → Add external link, paste your URL, and save. Use LTReee to share multiple links.";
+  "Learn how to add a link to your Instagram bio on iPhone or Android, manage multiple links, and fix common problems. Create a free bio link page with LTReee.";
 const URL = "https://ltreee.app/instagram-bio-link";
 
 const STEPS = [
@@ -17,7 +17,7 @@ const STEPS = [
   },
   {
     name: "Add an external link",
-    text: "Tap Links, then tap Add external link. On some versions, the button is called Add link.",
+    text: "Tap Links, then Add external link on iPhone or Add link on Android.",
   },
   {
     name: "Paste your URL and save",
@@ -39,7 +39,7 @@ export const Route = createFileRoute("/instagram-bio-link")({
       {
         name: "keywords",
         content:
-          "instagram bio link, link in bio instagram, how to add link to instagram bio, clickable link instagram bio, instagram link in bio free, tiktok link in bio, youtube bio link, one link for all socials, bio link for instagram, instagram profile link, multiple links instagram bio",
+          "instagram bio link, link in bio instagram, how to add a link to instagram bio, multiple instagram bio links",
       },
       { property: "og:title", content: TITLE },
       { property: "og:description", content: DESCRIPTION },
@@ -93,7 +93,7 @@ function InstagramBioLinkPage() {
     <MarketingLayout>
       <article className="max-w-none">
         <h1 className="text-balance font-display text-3xl font-semibold sm:text-4xl">
-          How to add a link to your Instagram bio
+          Instagram bio link: how to add a link and share more
         </h1>
         <p className="mt-5 text-base leading-relaxed text-muted-foreground">
           <strong className="text-foreground">Quick answer:</strong> open your Instagram profile,
@@ -103,10 +103,72 @@ function InstagramBioLinkPage() {
         </p>
         <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
           These steps are for the Instagram app on iPhone and Android. Button names can vary
-          slightly by app version.
+          slightly by app version. On Android, look for{" "}
+          <strong className="text-foreground">Add link</strong>.
         </p>
 
-        <h2 className="mt-10 font-display text-2xl font-semibold">Step by step</h2>
+        <nav
+          aria-label="In this Instagram guide"
+          className="mt-6 rounded-2xl border border-border p-5"
+        >
+          <p className="font-display text-sm font-semibold">In this guide</p>
+          <ul className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
+            <li>
+              <a
+                href="#meaning"
+                className="inline-flex min-h-11 items-center underline underline-offset-4"
+              >
+                What does link in bio mean?
+              </a>
+            </li>
+            <li>
+              <a
+                href="#add-link"
+                className="inline-flex min-h-11 items-center underline underline-offset-4"
+              >
+                How to add an Instagram bio link
+              </a>
+            </li>
+            <li>
+              <a
+                href="#multiple-links"
+                className="inline-flex min-h-11 items-center underline underline-offset-4"
+              >
+                Multiple links or one link page?
+              </a>
+            </li>
+            <li>
+              <a
+                href="#troubleshooting"
+                className="inline-flex min-h-11 items-center underline underline-offset-4"
+              >
+                Fix common bio link problems
+              </a>
+            </li>
+          </ul>
+        </nav>
+
+        <h2 id="meaning" className="mt-10 scroll-mt-6 font-display text-2xl font-semibold">
+          What does “link in bio” mean on Instagram?
+        </h2>
+        <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
+          A link in bio is a website link on an Instagram profile. When a creator says “link in
+          bio,” open their profile and look for the website link below their introduction. It can
+          lead directly to a shop, article or video, or to a page with several destinations. If
+          there are several links, open the list and choose the one you need.
+        </p>
+        <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
+          This guide covers website links on your profile, rather than a link to your Instagram
+          profile itself. New to link pages? Read our{" "}
+          <Link to="/link-in-bio" className="text-primary underline underline-offset-4">
+            link in bio guide
+          </Link>
+          .
+        </p>
+
+        <h2 id="add-link" className="mt-10 scroll-mt-6 font-display text-2xl font-semibold">
+          How to add a link to your Instagram bio on iPhone or Android
+        </h2>
         <ol className="mt-4 space-y-4 text-sm leading-relaxed text-muted-foreground">
           {STEPS.map((s, i) => (
             <li key={s.name}>
@@ -118,13 +180,15 @@ function InstagramBioLinkPage() {
           ))}
         </ol>
 
-        <h2 className="mt-10 font-display text-2xl font-semibold">
-          How to share several links with one bio link
+        <h2 id="multiple-links" className="mt-10 scroll-mt-6 font-display text-2xl font-semibold">
+          Multiple Instagram bio links or one link page?
         </h2>
         <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
           Instagram currently supports up to five website links on a profile. If you want one
           easy-to-remember address for your shop, latest video, portfolio and newsletter, create a
-          free LTReee page instead. Your page lives at <code>ltreee.app/yourname</code>.
+          free LTReee page. Your page lives at <code>ltreee.app/yourname</code>. Use Instagram’s own
+          links when a short list of destinations is enough; use a link page when you want an
+          introduction, custom link titles and one address you can keep updating.
         </p>
         <ol className="mt-4 space-y-3 text-sm leading-relaxed text-muted-foreground">
           <li>
@@ -142,16 +206,28 @@ function InstagramBioLinkPage() {
           </li>
         </ol>
 
-        <h2 className="mt-10 font-display text-2xl font-semibold">Troubleshooting</h2>
+        <h3 className="mt-6 font-display text-lg font-semibold">
+          How to reorder or remove Instagram bio links
+        </h3>
+        <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+          In Instagram, go to Edit profile → Links → Options → Reorder links, then drag your links
+          into the order you want. Save with Done on iPhone or Accept on Android, then go back. To
+          delete a website link, tap it in Links and choose Remove link. This changes your Instagram
+          links, not the links inside your LTReee page.
+        </p>
+
+        <h2 id="troubleshooting" className="mt-10 scroll-mt-6 font-display text-2xl font-semibold">
+          Instagram bio link not working? Check these first
+        </h2>
         <div className="mt-4 space-y-5 text-sm leading-relaxed text-muted-foreground">
           <section>
             <h3 className="font-display text-lg font-semibold text-foreground">
               I don’t see Links or Add external link
             </h3>
             <p className="mt-2">
-              Update Instagram and edit your profile in the iPhone or Android app. If you see Add
-              link instead of Add external link, use that option; the wording differs between
-              versions.
+              Use the iPhone or Android app: Instagram’s Help Center lists this feature as
+              unavailable on computers. On Android, choose Add link; on iPhone, choose Add external
+              link. If neither appears, check that your app is up to date.
             </p>
           </section>
           <section>
@@ -203,6 +279,15 @@ function InstagramBioLinkPage() {
           updated content.
         </p>
 
+        <h2 className="mt-10 font-display text-2xl font-semibold">Instagram bio link examples</h2>
+        <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
+          Match your invitation to the destination people will find. For example, use “Shop the new
+          collection — link in bio” when your shop is first, “Watch the full tutorial — link in bio”
+          for a video, or “See my projects — link in bio” for a portfolio. These are sample
+          captions, not real creator testimonials. Keep your link titles just as clear so visitors
+          can choose the right page.
+        </p>
+
         <h2 className="mt-10 font-display text-2xl font-semibold">Is LTReee free?</h2>
         <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
           Yes — see what is included on the{" "}
@@ -214,6 +299,17 @@ function InstagramBioLinkPage() {
             finished example
           </Link>{" "}
           first.
+        </p>
+        <p className="mt-8 border-t border-border pt-5 text-xs leading-relaxed text-muted-foreground">
+          Instagram instructions checked on January 2, 2027 against the{" "}
+          <a
+            href="https://help.instagram.com/362497417173378"
+            className="underline underline-offset-4"
+          >
+            Instagram Help Center
+          </a>
+          . Instagram’s interface can change; check its current instructions if your screen differs.
+          LTReee is independent of Instagram and Meta.
         </p>
       </article>
     </MarketingLayout>
